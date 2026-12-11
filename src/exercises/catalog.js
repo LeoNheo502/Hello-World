@@ -1,0 +1,4 @@
+export const exercises = [
+  { id: 'bt3', number: '03', title: 'Components & Props', description: 'Danh sách sinh viên và sản phẩm' },
+  { id: 'bt4', number: '04', title: 'Shopping Cart Mini', description: 'State & Component Communication' },
+]

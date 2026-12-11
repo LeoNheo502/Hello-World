@@ -1,0 +1,75 @@
+.landing-page { position: relative; width: 100%; height: 100%; min-height: 0; background: #f3eee2; overflow: hidden; }
+.landing-page__content { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; pointer-events: none; }
+.archive-panel { pointer-events: auto; width: min(100%, 500px); max-height: 100%; overflow: auto; padding: clamp(22px, 5vw, 42px); background: #f3eee2; border: 1px solid #65785f; box-shadow: 0 10px 50px #20332920; }
+.archive-label,.archive-note { font-size: .69rem; letter-spacing: .12em; color: #496147; margin: 0; }
+.archive-panel h1 { font-family: system-ui,sans-serif; font-size: clamp(2rem, 6vw, 3.2rem); letter-spacing: -.065em; line-height: 1.1; margin: 18px 0 8px; }
+.archive-panel h1 span { color: #4e7850; }
+.archive-intro { font-size: .85rem; margin: 0 0 28px; color: #496147; }
+.archive-list { border-top: 1px solid #a8b19c; }
+.archive-link { display: grid; grid-template-columns: 28px 1fr 20px; gap: 12px; align-items: center; padding: 15px 3px; border-bottom: 1px solid #a8b19c; color: #203329; text-decoration: none; transition: background .15s, padding .15s; }
+.archive-link:hover,.archive-link:focus-visible { background: #e2e6d5; padding-inline: 9px; }
+.archive-number { color: #496147; font-size: .8rem; }
+.archive-link strong { display: block; font-size: .95rem; }
+.archive-link small { display: block; margin-top: 5px; color: #496147; font-size: .75rem; line-height: 1.4; }
+.archive-arrow { text-align: right; }
+.archive-note { margin-top: 24px; }
+@media (max-width: 400px) { .landing-page__content { padding: 12px; } .archive-panel { padding: 20px; } }
+
+/* Landing archive: fixed outer scale; only exercise selection scrolls. */
+.landing-page {
+  --archive-accent: #985b2c;
+}
+.archive-panel {
+  height: min(410px, 100%);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.archive-panel > :not(.archive-list) { flex-shrink: 0; }
+.archive-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--archive-accent) transparent;
+  border-bottom: 0;
+}
+/* Each exercise keeps its own divider, including the final visible row. */
+.archive-link:last-child { border-bottom: 1px solid #a8b19c; }
+.archive-link > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
+.archive-link:focus-visible { outline: 2px solid var(--archive-accent); outline-offset: -2px; }
+.archive-panel h1 span,
+.archive-number,
+.archive-arrow { color: var(--archive-accent); }
+.archive-link:hover,
+.archive-link:focus-visible { background: #e9e0ce; }
+@media (max-height: 520px) {
+  .landing-page__content { padding: 12px; }
+  .archive-panel { padding-block: 18px; }
+  .archive-panel h1 { margin: 8px 0 5px; }
+  .archive-intro { margin-bottom: 12px; }
+  .archive-note { margin-top: 12px; }
+  .archive-link { padding-block: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .archive-link { transition: none; }
+}
+
+/* The canvas itself creates the clearing. No opaque card or fog. */
+.archive-panel {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+.archive-panel > * { pointer-events: auto; }
+.archive-panel .archive-link { transition: background .15s, color .15s; }
+.archive-link:hover, .archive-link:focus-visible { padding-inline: 3px; }
+/* Keep a little air below the final divider even at maximum scroll. */
+.archive-list { padding-bottom: 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .archive-panel .archive-link { transition: none; }
+}
