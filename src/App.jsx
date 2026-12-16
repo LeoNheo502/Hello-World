@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import LandingPage from './components/LandingPage/LandingPage'
 import Exercise3 from './exercises/BT3/Exercise3'
 import Exercise4 from './exercises/BT4/Exercise4'
+import Exercise5 from './exercises/BT5/Exercise5'
 import { exercises } from './exercises/catalog'
 import './App.css'
 
-const pages = { bt3: Exercise3, bt4: Exercise4 }
+const pages = { bt3: Exercise3, bt4: Exercise4, bt5: Exercise5 }
 const getRoute = () => window.location.hash.replace(/^#\/?/, '').replace(/\/$/, '')
 
 export default function App() {
@@ -18,6 +19,8 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    // BT05 owns document.title to demonstrate useEffect.
+    if (route === 'bt5') return
     const exercise = exercises.find(item => item.id === route)
     document.title = exercise ? `BT${exercise.number} | Ứng dụng Web` : 'Ứng dụng Web | Learning Archive'
   }, [route])
