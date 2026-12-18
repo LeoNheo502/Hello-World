@@ -184,7 +184,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 5px 12px;
-  align-items: baseline;
+  align-items: center;
   padding: 9px 13px;
   border-bottom: 1px solid #cad4c4;
   background: #e7ede1;
@@ -193,7 +193,59 @@
 .bt6-post-subject { color: var(--bt6-accent); font-weight: 700; }
 .bt6-post-author-name { color: #37583c; font-size: 12px; }
 .bt6-post-meta time, .bt6-post-number { color: var(--bt6-muted); font-size: 11px; }
-.bt6-post-number { margin-left: auto; white-space: nowrap; }
+.bt6-post-meta-right {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.bt6-post-number { white-space: nowrap; }
+.bt6-post-menu { position: relative; }
+.bt6 button.bt6-menu-trigger {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--bt6-line);
+  border-radius: 0;
+  background: var(--bt6-post);
+  color: var(--bt6-ink);
+}
+.bt6 button.bt6-menu-trigger:hover:not(:disabled),
+.bt6 button.bt6-menu-trigger[aria-expanded='true'] {
+  background: var(--bt6-paper);
+  border-color: var(--bt6-ink);
+}
+.bt6-post-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  min-width: 124px;
+  padding: 3px;
+  background: var(--bt6-post);
+  border: 1px solid var(--bt6-ink);
+  border-radius: 0;
+}
+.bt6 button.bt6-post-dropdown-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--bt6-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.bt6 button.bt6-post-dropdown-item--danger { color: var(--bt6-error); }
+.bt6 button.bt6-post-dropdown-item--danger:hover:not(:disabled) {
+  background: #f6e7e7;
+  color: var(--bt6-error);
+}
 .bt6-post-main { padding: 13px 14px 10px; display: flow-root; min-height: 55px; }
 .bt6-post-content {
   margin: 0;
@@ -233,8 +285,61 @@
   color: var(--bt6-muted);
   font-size: 11px;
 }
-.bt6-actions { display: flex; gap: 6px; }
+.bt6-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .bt6 .bt6-post-actions button { padding: 5px 9px; font-size: 11px; }
+.bt6 button.bt6-reply-toggle--open { background: #e2e9de; }
+.bt6-reply-section {
+  border-top: 1px solid #ced7c8;
+  background: var(--bt6-panel);
+  padding: 12px 13px;
+}
+.bt6-reply-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bt6-reply-item {
+  background: var(--bt6-post);
+  border: 1px solid var(--bt6-line);
+  border-left: 2px solid var(--bt6-muted);
+  padding: 8px 10px;
+}
+.bt6-reply-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-bottom: 4px;
+  font: 11px Consolas, 'Courier New', monospace;
+  color: var(--bt6-muted);
+}
+.bt6-reply-meta strong { color: #37583c; font-size: 12px; }
+.bt6-reply-content {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bt6-reply-empty {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--bt6-muted);
+}
+.bt6-reply-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bt6-reply-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 .bt6-empty { padding: 20px 0; color: var(--bt6-muted); font-size: 13px; }
 .bt6-footer { border-top: 1px solid var(--bt6-line); text-align: center; padding: 17px 0 24px; color: var(--bt6-muted); font: 11px Consolas,monospace; }
 /* Board feedback is an optional tool beside search/filter, not the app footer. */
@@ -276,11 +381,12 @@
   .bt6-header { padding: 22px 10px; }
   .bt6-discover { padding: 12px; }
   .bt6-post-meta { gap: 4px 9px; padding-inline: 10px; }
-  .bt6-post-number { margin-left: 0; }
   .bt6-post-main { padding: 12px 10px; }
   .bt6-post-image { width: 125px; margin-right: 10px; }
   .bt6-post-image-button img { height: 105px; }
   .bt6-post-actions { padding-inline: 10px; }
+  .bt6-reply-section { padding: 10px; }
+  .bt6-modal-dialog { padding: 15px 14px; }
   .bt6-form-submit > span { display: none; }
   .bt6-feedback-form { grid-template-columns: minmax(0,1fr); }
   .bt6-feedback-history li { flex-direction: column; gap: 2px; }
@@ -298,6 +404,15 @@
   transition: transform .15s ease, background .15s ease;
 }
 .bt6 button.bt6-like-button:hover:not(:disabled) { background: #345744; transform: translateY(-2px); }
+.bt6 button.bt6-like-button--liked {
+  background: var(--bt6-accent);
+  border-color: var(--bt6-ink);
+  color: #fff;
+}
+.bt6 button.bt6-like-button--liked:hover:not(:disabled) {
+  background: #7f4b23;
+  transform: translateY(-2px);
+}
 .bt6 button.bt6-like-button:active:not(:disabled) { transform: scale(.95); }
 .bt6-like-label { display: block; position: relative; z-index: 1; }
 .bt6-like-label--pulse { animation: bt6-like-button-bounce .38s ease-out both; }
@@ -344,5 +459,91 @@
 @media (prefers-reduced-motion: reduce) {
   .bt6-like-label--pulse, .bt6-like-ring, .bt6-like-plus { animation: none !important; }
   .bt6-like-ring, .bt6-like-plus { display: none; }
-  .bt6 button.bt6-like-button { transition: none !important; transform: none !important; }
+  .bt6 button.bt6-like-button, .bt6-modal-actions button { transition: none !important; transform: none !important; }
 }
+
+/* Scoped portal modal for 3-click post deletion confirmation. */
+.bt6-modal-portal {
+  --bt6-ink: #203329;
+  --bt6-muted: #496147;
+  --bt6-paper: #f3eee2;
+  --bt6-panel: #edf2e9;
+  --bt6-post: #f8faf5;
+  --bt6-line: #adbaa8;
+  --bt6-accent: #985b2c;
+  --bt6-error: #ad3036;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(32, 51, 41, 0.48);
+  font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--bt6-ink);
+}
+.bt6-modal-portal * { box-sizing: border-box; }
+.bt6-modal-dialog {
+  width: min(100%, 420px);
+  background: var(--bt6-post);
+  border: 1px solid var(--bt6-ink);
+  border-top: 4px solid var(--bt6-error);
+  border-radius: 0;
+  padding: 18px 18px 16px;
+}
+.bt6-modal-eyebrow {
+  display: block;
+  margin: 0 0 6px;
+  color: var(--bt6-error);
+  font: 700 10px Consolas, 'Courier New', monospace;
+  letter-spacing: .12em;
+}
+.bt6-modal-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--bt6-ink);
+}
+.bt6-modal-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--bt6-ink);
+  overflow-wrap: anywhere;
+}
+.bt6-modal-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--bt6-muted);
+}
+.bt6-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.bt6-modal-actions button {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 0;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+.bt6-modal-actions button:focus-visible {
+  outline: 2px solid var(--bt6-accent);
+  outline-offset: 2px;
+}
+.bt6-modal-cancel {
+  background: var(--bt6-paper);
+  border: 1px solid var(--bt6-line);
+  color: var(--bt6-ink);
+}
+.bt6-modal-cancel:hover { background: #e6dfd0; border-color: var(--bt6-ink); }
+.bt6-modal-confirm {
+  background: var(--bt6-error);
+  border: 1px solid var(--bt6-error);
+  color: #fff;
+}
+.bt6-modal-confirm:hover { background: #8f2429; border-color: #8f2429; }
