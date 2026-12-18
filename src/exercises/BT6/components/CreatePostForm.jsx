@@ -1,0 +1,128 @@
+import { useRef, useState } from 'react'
+
+const MAX_CONTENT_LENGTH = 250
+const MAX_IMAGE_SIZE = 3 * 1024 * 1024
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+
+function sanitizeText(rawText) {
+  return rawText.replace(/<[^>]*>/g, '').replace(/[ \t]+/g, ' ').trim()
+}
+
+function validateForm(author, content) {
+  const errors = {}
+  if (!author) errors.author = 'Vui lòng nhập tên tác giả.'
+  else if (author.length < 2) errors.author = 'Tên tác giả phải có ít nhất 2 ký tự.'
+  if (!content) errors.content = 'Nội dung bài viết không được để trống.'
+  else if (content.length < 5) errors.content = 'Nội dung cần tối thiểu 5 ký tự.'
+  else if (content.length > MAX_CONTENT_LENGTH) errors.content = 'Nội dung không được vượt quá 250 ký tự.'
+  return errors
+}
+
+export default function CreatePostForm({ onAddPost }) {
+  const [author, setAuthor] = useState('')
+  const [topic, setTopic] = useState('React')
+  const [content, setContent] = useState('')
+  const [image, setImage] = useState(null)
+  const [reading, setReading] = useState(false)
+  const [errors, setErrors] = useState({})
+  const fileInput = useRef(null)
+  const selectionId = useRef(0)
+
+  function handleImageChange(event) {
+    const file = event.target.files?.[0]
+    if (!file) return
+    const requestId = ++selectionId.current
+    if (!IMAGE_TYPES.includes(file.type) || file.size > MAX_IMAGE_SIZE) {
+      setErrors(prev => ({ ...prev, image: 'Chỉ nhận JPG, PNG, WebP hoặc GIF tối đa 3 MB.' }))
+      setImage(null)
+      setReading(false)
+      event.target.value = ''
+      return
+    }
+    setErrors(prev => ({ ...prev, image: '' }))
+    setReading(true)
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (requestId !== selectionId.current) return
+      setImage({ src: String(reader.result), name: file.name })
+      setReading(false)
+    }
+    reader.onerror = () => {
+      if (requestId !== selectionId.current) return
+      setErrors(prev => ({ ...prev, image: 'Không đọc được ảnh. Hãy chọn ảnh khác.' }))
+      setReading(false)
+    }
+    reader.readAsDataURL(file)
+  }
+
+  function removeImage() {
+    selectionId.current += 1
+    setImage(null)
+    setReading(false)
+    setErrors(prev => ({ ...prev, image: '' }))
+    if (fileInput.current) fileInput.current.value = ''
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    const cleanAuthor = sanitizeText(author)
+    const cleanContent = sanitizeText(content)
+    const nextErrors = validateForm(cleanAuthor, cleanContent)
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length || reading) return
+    onAddPost({ author: cleanAuthor, topic, content: cleanContent, ...(image ? { image: image.src, imageAlt: `Ảnh do ${cleanAuthor} đính kèm` } : {}) })
+    setAuthor('')
+    setTopic('React')
+    setContent('')
+    removeImage()
+  }
+
+  return (
+    <section className="bt6-form-card">
+      <div className="bt6-card-title">
+        <div>
+          <span className="bt6-section-eyebrow">NEW THREAD / TẠO BÀI VIẾT</span>
+          <h2>Đăng bài lên bảng tin</h2>
+        </div>
+      </div>
+      <form className="bt6-form" onSubmit={handleSubmit} noValidate>
+        <div className="bt6-form-row">
+          <div className="bt6-field">
+            <label htmlFor="bt6-author">Tên tác giả</label>
+            <input id="bt6-author" value={author} placeholder="Nhập họ tên của bạn..." aria-invalid={!!errors.author} aria-describedby={errors.author ? 'bt6-author-error' : undefined} onChange={event => { setAuthor(event.target.value); setErrors(prev => ({ ...prev, author: '' })) }} />
+            {errors.author && <small id="bt6-author-error" className="bt6-error" role="alert">{errors.author}</small>}
+          </div>
+          <div className="bt6-field">
+            <label htmlFor="bt6-topic">Chủ đề</label>
+            <select id="bt6-topic" value={topic} onChange={event => setTopic(event.target.value)}>
+              {['React', 'JavaScript', 'UI/UX', 'Chia sẻ học tập'].map(item => <option key={item} value={item}>{item}</option>)}
+            </select>
+          </div>
+        </div>
+        <div className="bt6-field">
+          <label htmlFor="bt6-content">Nội dung bài viết <span className={content.length > MAX_CONTENT_LENGTH ? 'bt6-error' : 'bt6-counter'}>{content.length}/{MAX_CONTENT_LENGTH}</span></label>
+          <textarea id="bt6-content" rows={4} value={content} placeholder="Bạn đang nghĩ gì về buổi học hôm nay?" aria-invalid={!!errors.content} aria-describedby={errors.content ? 'bt6-content-error' : undefined} onChange={event => { setContent(event.target.value); setErrors(prev => ({ ...prev, content: '' })) }} />
+          {errors.content && <small id="bt6-content-error" className="bt6-error" role="alert">{errors.content}</small>}
+        </div>
+
+        <div className="bt6-image-upload">
+          <label htmlFor="bt6-image">Ảnh đính kèm <span>(không bắt buộc · tối đa 3 MB)</span></label>
+          <input id="bt6-image" ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleImageChange} aria-describedby="bt6-image-hint" />
+          <small id="bt6-image-hint">JPG, PNG, WebP hoặc GIF — ảnh chỉ lưu tạm trong phiên sử dụng.</small>
+          {errors.image && <small className="bt6-error" role="alert">{errors.image}</small>}
+          {reading && <small role="status">Đang đọc ảnh...</small>}
+          {image && (
+            <figure className="bt6-image-preview">
+              <img src={image.src} alt="Xem trước ảnh sắp đăng" />
+              <figcaption><span title={image.name}>{image.name}</span><button className="bt6-secondary" type="button" onClick={removeImage}>Bỏ ảnh</button></figcaption>
+            </figure>
+          )}
+        </div>
+        <div className="bt6-form-submit">
+          <span>Tên và nội dung bắt buộc · Ảnh không bắt buộc</span>
+          <button type="submit" disabled={reading}>Đăng bài</button>
+        </div>
+      </form>
+    </section>
+  )
+}

@@ -192,6 +192,12 @@ export function createForest(canvas, options = {}) {
 
   return {
     resize,
+    setClearingElement(element) {
+      if (state.clearingElement === element) return
+      state.clearingElement = element
+      state.clearingSignature = null
+      updateClearing(state)
+    },
     destroy() {
       state.destroyed = true
       running = false

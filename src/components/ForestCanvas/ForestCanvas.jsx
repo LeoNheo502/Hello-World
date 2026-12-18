@@ -7,8 +7,9 @@ import './ForestCanvas.css'
  * its own — see contracts/forest-engine.md for the component contract this
  * implements (Constitution Principle II: Production-Only Interface).
  */
-function ForestCanvas({ className, clearingRef }) {
+function ForestCanvas({ className, clearingRef, sceneKey }) {
   const canvasRef = useRef(null)
+  const forestRef = useRef(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -21,6 +22,7 @@ function ForestCanvas({ className, clearingRef }) {
 
     const panel = clearingRef?.current
     const forest = createForest(canvas, { reducedMotion, clearingElement: panel })
+    forestRef.current = forest
 
     const observer = new ResizeObserver(() => forest.resize())
     observer.observe(canvas)
@@ -30,8 +32,20 @@ function ForestCanvas({ className, clearingRef }) {
     return () => {
       observer.disconnect()
       forest.destroy()
+      forestRef.current = null
     }
   }, [clearingRef])
+
+  useEffect(() => {
+    // Same mounted canvas/world on every route; only the text-clearing target changes.
+    const forest = forestRef.current
+    if (!forest) return undefined
+    const id = requestAnimationFrame(() => {
+      forest.setClearingElement(clearingRef?.current || null)
+      forest.resize()
+    })
+    return () => cancelAnimationFrame(id)
+  }, [sceneKey, clearingRef])
 
   return <canvas ref={canvasRef} className={['forest-canvas', className].filter(Boolean).join(' ')} aria-hidden="true" />
 }

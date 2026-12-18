@@ -1,0 +1,317 @@
+/* Organic Workspace — one atmosphere, independent application windows. */
+.archive-workspace {
+  --aw-paper: #f3eee2;
+  --aw-ink: #203329;
+  --aw-muted: #496147;
+  --aw-copper: #985b2c;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--aw-paper);
+  color: var(--aw-ink);
+}
+.archive-workspace__forest { z-index: 0; transition: opacity .32s ease; }
+.archive-workspace [hidden] { display: none !important; }
+
+/* The landing markup and its clearing remain exactly as before. */
+.archive-workspace .landing-page { z-index: 1; background: transparent; pointer-events: none; }
+.archive-workspace .archive-panel > * { pointer-events: auto; }
+
+/* Archive shell floats over the forest — never another solid navbar card. */
+.archive-workspace .exercise-shell {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--aw-ink);
+  font-family: Consolas, 'Courier New', monospace;
+  pointer-events: none;
+}
+.archive-workspace .exercise-header {
+  position: relative;
+  flex: 0 0 auto;
+  align-items: center;
+  width: min(100%, 1380px);
+  min-height: 70px;
+  margin-inline: auto;
+  padding: 12px clamp(18px, 4vw, 50px);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #a9b6a5;
+  gap: 12px;
+}
+.archive-workspace .exercise-header a { pointer-events: auto; }
+.archive-workspace .archive-home {
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  text-decoration: none;
+  color: var(--aw-ink);
+}
+.archive-workspace .archive-home:hover { color: var(--aw-copper); text-decoration: none; }
+.archive-workspace .exercise-current {
+  font-size: .72rem;
+  letter-spacing: .12em;
+  font-weight: 500;
+}
+.archive-workspace .exercise-current i { color: var(--aw-copper); font-style: normal; }
+.archive-workspace .exercise-pagination { gap: 0; align-items: center; }
+.archive-workspace .exercise-pagination a,
+.archive-workspace .exercise-pagination .nav-disabled {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-bottom: 1px solid var(--aw-ink);
+  background: transparent;
+  color: var(--aw-ink);
+  font-size: 1.25rem;
+  font-weight: 400;
+  transition: color .18s ease, background .18s ease;
+}
+.archive-workspace .exercise-pagination a:hover,
+.archive-workspace .exercise-pagination a:focus-visible {
+  background: var(--aw-ink);
+  color: var(--aw-paper);
+}
+.archive-workspace .exercise-pagination .nav-disabled {
+  color: #a0a99a;
+  border-color: #c4ccbd;
+}
+
+.archive-workspace .exercise-content {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+  padding: 12px 22px 30px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #a7b19e transparent;
+  pointer-events: none;
+}
+.archive-module-panel {
+  width: min(100%, 760px);
+  padding: 24px 20px;
+  margin: auto;
+  animation: archive-arrival .32s cubic-bezier(.2,.8,.2,1) both;
+  pointer-events: auto;
+}
+.archive-module-intro { padding: 0 10px; }
+.archive-module-intro .archive-label {
+  font-size: .7rem;
+  letter-spacing: .12em;
+  margin: 0;
+  color: var(--aw-muted);
+}
+.archive-module-intro h1,
+.archive-module-notfound h1 {
+  margin: 15px 0 5px;
+  font: 750 clamp(2rem, 5vw, 3.2rem)/1.1 system-ui, sans-serif;
+  letter-spacing: -.065em;
+  color: var(--aw-ink);
+  overflow-wrap: anywhere;
+}
+.archive-module-intro h1 span,
+.archive-module-notfound h1 span { color: var(--aw-copper); }
+.archive-module-intro .archive-intro {
+  margin: 0 0 28px;
+  font-size: .85rem;
+  color: var(--aw-muted);
+}
+.archive-application-window {
+  position: relative;
+  isolation: isolate;
+  background: #f9faf7;
+  border: 1px solid var(--aw-muted);
+  box-shadow: none;
+  transform: translateY(0) scale(1);
+  height: clamp(250px, 45vh, 430px);
+  overflow: hidden;
+  transition: transform .26s cubic-bezier(.2,.85,.25,1), box-shadow .26s ease;
+}
+.archive-workspace:not(.archive-workspace--expanded) .archive-application-window:hover,
+.archive-workspace:not(.archive-workspace--expanded) .archive-application-window:focus-within {
+  transform: translateY(-8px) scale(1.01);
+  box-shadow: 10px 16px 0 #2033292b;
+}
+.archive-application-chrome {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 15px;
+  border-bottom: 1px solid #d6dbd0;
+  background: #e8eadd;
+  color: var(--aw-muted);
+  font-size: .7rem;
+  letter-spacing: .09em;
+}
+.archive-window-mark { color: var(--aw-copper); font-size: 1rem; }
+.archive-application-body {
+  padding: 18px;
+  height: calc(100% - 34px);
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.archive-application-body > * { margin-inline: auto; }
+.archive-window-launch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  transition: background .22s ease;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  padding: 22px;
+  cursor: pointer;
+  color: var(--aw-paper);
+  font: 600 .86rem Consolas, monospace;
+}
+.archive-window-launch span {
+  padding: 12px 18px;
+  background: var(--aw-ink);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity .22s ease, transform .26s cubic-bezier(.2,.85,.25,1), background .18s ease;
+}
+/* The window remains fully clickable, but the label appears only on intent. */
+.archive-workspace:not(.archive-workspace--expanded) .archive-application-window:hover .archive-window-launch,
+.archive-workspace:not(.archive-workspace--expanded) .archive-application-window:focus-within .archive-window-launch {
+  background: linear-gradient(180deg, transparent 48%, #f9faf7d8 100%);
+}
+.archive-workspace:not(.archive-workspace--expanded) .archive-application-window:hover .archive-window-launch span,
+.archive-workspace:not(.archive-workspace--expanded) .archive-application-window:focus-within .archive-window-launch span {
+  opacity: 1;
+  transform: translateY(0);
+}
+.archive-window-launch b { font-weight: normal; margin-left: 10px; }
+.archive-window-launch:hover span { background: var(--aw-muted); }
+.archive-window-launch:focus-visible { outline: 2px solid var(--aw-copper); outline-offset: -5px; }
+.archive-module-note {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin: 21px 10px 0;
+  font-size: .67rem;
+  letter-spacing: .04em;
+  color: var(--aw-muted);
+}
+.archive-module-note span:last-child { color: var(--aw-copper); }
+.archive-workspace .exercise-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  width: min(100%, 1380px);
+  margin: 0 auto;
+  flex: 0 0 auto;
+  padding: 13px clamp(18px,4vw,50px) 19px;
+  color: var(--aw-muted);
+  font: .68rem Consolas, monospace;
+  letter-spacing: .08em;
+  background: transparent;
+}
+.archive-module-notfound { text-align: center; }
+.archive-module-notfound a { color: var(--aw-copper); }
+
+/* Open mode: the application owns the space; archive chrome vanishes. */
+.archive-workspace--expanded { background: #f4f6f9; }
+.archive-workspace--expanded .archive-workspace__forest { opacity: 0; pointer-events: none; }
+.archive-workspace--expanded .exercise-shell { background: #f4f6f9; pointer-events: auto; }
+.archive-workspace--expanded .exercise-content {
+  display: block;
+  padding: 64px 20px 32px;
+  pointer-events: auto;
+}
+.archive-workspace--expanded .archive-module-panel {
+  width: 100%;
+  max-width: 1100px;
+  padding: 0;
+  margin: 0 auto;
+  animation: archive-window-enter .27s cubic-bezier(.2,.8,.2,1) both;
+}
+.archive-workspace--expanded .archive-application-window {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.archive-workspace--expanded .archive-application-body {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+  pointer-events: auto;
+  user-select: auto;
+}
+/* Close belongs to the scrolled application document, not the viewport. */
+.archive-window-close {
+  position: absolute;
+  z-index: 30;
+  top: 12px;
+  right: 12px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--aw-ink);
+  border-radius: 0;
+  background: var(--aw-ink);
+  color: var(--aw-paper);
+  font: 28px/1 Arial, sans-serif !important;
+  cursor: pointer;
+  transition: background .18s ease;
+}
+.archive-window-close:hover { background: var(--aw-muted); }
+.archive-window-close:focus-visible { outline: 2px solid var(--aw-copper); outline-offset: 3px; }
+
+@keyframes archive-arrival {
+  from { opacity: .55; transform: translateY(9px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes archive-window-enter {
+  from { opacity: .65; transform: scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 640px) {
+  .archive-workspace .exercise-header { min-height: 58px; }
+  .archive-workspace .exercise-current { font-size: .65rem; letter-spacing: .03em; }
+  .archive-workspace .exercise-content { padding: 6px 10px 12px; }
+  .archive-module-panel { padding: 18px 14px; }
+  .archive-module-intro { padding-inline: 2px; }
+  .archive-module-intro .archive-intro { margin-bottom: 20px; }
+  .archive-application-window { height: min(49vh, 390px); }
+  .archive-application-body { padding: 8px; }
+  .archive-module-note { margin: 15px 2px 0; font-size: .58rem; }
+  .archive-workspace .exercise-footer { font-size: .58rem; }
+  .archive-workspace--expanded .exercise-content { padding: 64px 12px 24px; }
+}
+@media (max-height: 590px) {
+  .archive-workspace .exercise-header { min-height: 46px; padding-block: 4px; }
+  .archive-module-panel { padding-block: 10px; }
+  .archive-module-intro h1 { margin-top: 8px; font-size: clamp(1.65rem, 4vw, 2.4rem); }
+  .archive-module-intro .archive-intro { margin-bottom: 12px; }
+  .archive-application-window { height: min(43vh, 285px); }
+  .archive-workspace .exercise-footer { padding-block: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .archive-workspace *, .archive-workspace__forest { transition: none !important; animation: none !important; }
+}

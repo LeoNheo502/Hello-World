@@ -1,12 +1,8 @@
-import { useRef } from 'react'
-import ForestCanvas from '../ForestCanvas/ForestCanvas'
 import './LandingPage.css'
 
-export default function LandingPage({ exercises }) {
-  const panelRef = useRef(null)
+export default function LandingPage({ exercises, panelRef }) {
   return (
     <main className="landing-page">
-      <ForestCanvas clearingRef={panelRef} />
       <div className="landing-page__content">
         <section ref={panelRef} className="archive-panel" aria-labelledby="archive-title">
           <p className="archive-label">MĐ501274 / LEARNING ARCHIVE</p>

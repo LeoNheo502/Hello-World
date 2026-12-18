@@ -1,52 +1,138 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import ForestCanvas from './components/ForestCanvas/ForestCanvas'
 import LandingPage from './components/LandingPage/LandingPage'
 import Exercise3 from './exercises/BT3/Exercise3'
 import Exercise4 from './exercises/BT4/Exercise4'
 import Exercise5 from './exercises/BT5/Exercise5'
+import Exercise6 from './exercises/BT6/Exercise6'
 import { exercises } from './exercises/catalog'
 import './App.css'
+import './archive-workspace.css'
 
-const pages = { bt3: Exercise3, bt4: Exercise4, bt5: Exercise5 }
+const pages = { bt3: Exercise3, bt4: Exercise4, bt5: Exercise5, bt6: Exercise6 }
 const getRoute = () => window.location.hash.replace(/^#\/?/, '').replace(/\/$/, '')
 
 export default function App() {
   const [route, setRoute] = useState(getRoute)
+  const [expanded, setExpanded] = useState(false)
+  const clearingRef = useRef(null)
+  const contentRef = useRef(null)
+  const openRef = useRef(null)
+  const closeRef = useRef(null)
+
+  const Exercise = Object.hasOwn(pages, route) ? pages[route] : null
+  const currentIndex = exercises.findIndex(item => item.id === route)
+  const current = exercises[currentIndex]
+  const previous = currentIndex > 0 ? exercises[currentIndex - 1] : null
+  const next = currentIndex >= 0 ? exercises[currentIndex + 1] : null
+  const isExpanded = Boolean(Exercise && expanded)
 
   useEffect(() => {
-    const onChange = () => setRoute(getRoute())
+    const onChange = () => {
+      setExpanded(false)
+      setRoute(getRoute())
+    }
     window.addEventListener('hashchange', onChange)
     return () => window.removeEventListener('hashchange', onChange)
   }, [])
 
   useEffect(() => {
-    // BT05 owns document.title to demonstrate useEffect.
-    if (route === 'bt5') return
-    const exercise = exercises.find(item => item.id === route)
-    document.title = exercise ? `BT${exercise.number} | Ứng dụng Web` : 'Ứng dụng Web | Learning Archive'
-  }, [route])
+    // BT05/BT06 demonstrate useEffect by managing their own document titles.
+    if (route === 'bt5' || route === 'bt6') return
+    document.title = current
+      ? `BT${current.number} | Ứng dụng Web`
+      : 'Ứng dụng Web | Learning Archive'
+  }, [route, current])
 
-  const Exercise = Object.hasOwn(pages, route) ? pages[route] : null
-  if (!route) return <LandingPage exercises={exercises} />
+  useEffect(() => {
+    if (!Exercise) return
+    contentRef.current?.scrollTo(0, 0)
+    // Do not autofocus the preview: its call-to-action should appear only
+    // on hover or intentional keyboard focus, not on initial page load.
+    if (isExpanded) closeRef.current?.focus({ preventScroll: true })
+  }, [route, isExpanded, Exercise])
 
-  const index = exercises.findIndex(item => item.id === route)
-  const current = exercises[index]
-  const previous = index > 0 ? exercises[index - 1] : null
-  const next = index >= 0 ? exercises[index + 1] : null
+  useEffect(() => {
+    if (!isExpanded) return
+    function onKeyDown(event) {
+      if (event.key === 'Escape') setExpanded(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isExpanded])
 
   return (
-    <div className="exercise-shell" key={route}>
-      <header className="exercise-header">
-        <a className="archive-home" href="#/" aria-label="Về trang chủ">← <span>Ứng dụng Web</span></a>
-        <span className="exercise-current">{current ? `Bài ${current.number}` : 'Bài tập'}</span>
-        <nav className="exercise-pagination" aria-label="Điều hướng bài tập">
-          {previous ? <a href={`#/${previous.id}`} aria-label={`Bài trước: ${previous.number}`} title={`Bài ${previous.number}`}>←</a> : <span className="nav-disabled" aria-disabled="true" aria-label="Không có bài trước">←</span>}
-          {next ? <a href={`#/${next.id}`} aria-label={`Bài tiếp theo: ${next.number}`} title={`Bài ${next.number}`}>→</a> : <span className="nav-disabled" aria-disabled="true" aria-label="Không có bài tiếp theo">→</span>}
-        </nav>
-      </header>
-      <main className="exercise-content">
-        {Exercise ? <Exercise /> : <section><h1>Không tìm thấy bài tập</h1><a href="#/">Về danh sách bài</a></section>}
-      </main>
-      <footer className="exercise-footer">MĐ501274 · React learning archive</footer>
+    <div className={`archive-workspace${route ? ' archive-workspace--module' : ' archive-workspace--landing'}${isExpanded ? ' archive-workspace--expanded' : ''}`}>
+      {/* A single, persistent procedural forest: navigation never re-rolls the world. */}
+      <ForestCanvas className="archive-workspace__forest" clearingRef={clearingRef} sceneKey={`${route || 'home'}:${isExpanded ? 'open' : 'preview'}`} />
+
+      {!route ? (
+        <LandingPage exercises={exercises} panelRef={clearingRef} />
+      ) : (
+        <div className="exercise-shell" key={route}>
+          <header className="exercise-header" hidden={isExpanded}>
+            <a className="archive-home" href="#/" aria-label="Về trang chủ">← <span>Ứng dụng Web</span></a>
+            <span className="exercise-current">MĐ501274 <i>/</i> Bài {current?.number || '—'}</span>
+            <nav className="exercise-pagination" aria-label="Điều hướng bài tập">
+              {previous
+                ? <a href={`#/${previous.id}`} aria-label={`Bài trước: ${previous.number}`} title={`Bài ${previous.number}`}>←</a>
+                : <span className="nav-disabled" aria-disabled="true" aria-label="Không có bài trước">←</span>}
+              {next
+                ? <a href={`#/${next.id}`} aria-label={`Bài tiếp theo: ${next.number}`} title={`Bài ${next.number}`}>→</a>
+                : <span className="nav-disabled" aria-disabled="true" aria-label="Không có bài tiếp theo">→</span>}
+            </nav>
+          </header>
+
+          <main ref={contentRef} className="exercise-content" onDoubleClick={event => {
+            // Only the empty backdrop closes the window; text selection won't.
+            if (isExpanded && event.target === event.currentTarget) setExpanded(false)
+          }}>
+            {Exercise ? (
+              <section ref={clearingRef} className="archive-module-panel" aria-labelledby="module-title">
+                <div className="archive-module-intro" hidden={isExpanded}>
+                  <p className="archive-label">EXERCISE / {current?.number} — REACT LEARNING ARCHIVE</p>
+                  <h1 id="module-title">{current?.title}<span>.</span></h1>
+                  <p className="archive-intro">{current?.description}</p>
+                </div>
+
+                <div className="archive-application-window">
+                  <div className="archive-application-chrome" hidden={isExpanded} aria-hidden="true">
+                    <span className="archive-window-mark" aria-hidden="true">—</span>
+                    <span>APPLICATION / {current?.number}</span>
+                    <span>↗</span>
+                  </div>
+                  {isExpanded && (
+                    <button ref={closeRef} className="archive-window-close" type="button" onClick={() => setExpanded(false)} aria-label="Thu nhỏ ứng dụng" title="Thu nhỏ (Esc)">×</button>
+                  )}
+                  <div className="archive-application-body" inert={!isExpanded ? true : undefined}>
+                    <Exercise />
+                  </div>
+                  {!isExpanded && (
+                    <button ref={openRef} className="archive-window-launch" type="button" onClick={() => setExpanded(true)} aria-label={`Mở bài ${current?.number}: ${current?.title}`}>
+                      <span>Mở ứng dụng <b aria-hidden="true">↗</b></span>
+                    </button>
+                  )}
+                </div>
+                <p className="archive-module-note" hidden={isExpanded}>
+                  <span>{current?.number} / INTERACTIVE APPLICATION</span>
+                  <span>APPLICATION PREVIEW / {current?.number}</span>
+                </p>
+              </section>
+            ) : (
+              <section className="archive-module-panel archive-module-notfound" ref={clearingRef}>
+                <p className="archive-label">ARCHIVE / 404</p>
+                <h1>Không tìm thấy bài tập<span>.</span></h1>
+                <a href="#/">← Về danh sách bài</a>
+              </section>
+            )}
+          </main>
+
+          <footer className="exercise-footer" hidden={isExpanded}>
+            <span>MĐ501274 / ỨNG DỤNG WEB</span>
+            <span>REACT LEARNING ARCHIVE</span>
+          </footer>
+        </div>
+      )}
     </div>
   )
 }

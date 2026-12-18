@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520">
+ <rect width="960" height="520" fill="#e7e8df"/>
+ <rect x="57" y="40" width="846" height="440" rx="12" fill="#f6f3eb" stroke="#bfc9b9" stroke-width="2"/>
+ <text x="99" y="86" fill="#496147" font-family="monospace" font-size="20">DESIGN JOURNAL / 02</text>
+ <path d="M98 106H857" stroke="#c7d1c4" stroke-width="2"/>
+ <g fill="none" stroke="#293b25" stroke-width="4"><rect x="100" y="151" width="237" height="231" rx="5"/><rect x="361" y="151" width="237" height="231" rx="5"/><rect x="622" y="151" width="236" height="231" rx="5"/></g>
+ <rect x="114" y="165" width="209" height="38" rx="2" fill="#203329"/><rect x="375" y="165" width="209" height="38" rx="2" fill="#66804c"/><rect x="636" y="165" width="208" height="38" rx="2" fill="#985b2c"/>
+ <g fill="#fff" font-size="17" font-family="monospace"><text x="129" y="190">01 / INPUT</text><text x="391" y="190">02 / STATE</text><text x="652" y="190">03 / OUTPUT</text></g>
+ <g fill="#d9e2d3"><rect x="115" y="226" width="191" height="29"/><rect x="376" y="226" width="191" height="29"/><rect x="637" y="226" width="191" height="29"/><rect x="115" y="270" width="151" height="15"/><rect x="376" y="270" width="151" height="15"/><rect x="637" y="270" width="151" height="15"/></g>
+ <g stroke="#496147" stroke-width="7" fill="none"><path d="M128 336h89"/><path d="M390 336h88"/><path d="M650 336h88"/></g>
+ <text x="104" y="444" fill="#203329" font-family="Arial,sans-serif" font-size="35" font-weight="bold">Good UI makes change visible.</text>
+</svg>

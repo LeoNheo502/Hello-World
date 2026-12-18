@@ -1,0 +1,77 @@
+/* BT06 application window: the same mounted React tree in both modes. */
+.exercise-window .exercise-window-frame {
+  position: relative;
+  max-width: 760px;
+  margin-inline: auto;
+  transition: transform .24s ease, box-shadow .24s ease;
+}
+.exercise-window:not(.is-expanded) .exercise-window-frame {
+  max-height: min(680px, 72vh);
+  overflow: hidden;
+  border: 1px solid #bec5b2;
+  border-radius: 10px;
+  background: #f4f6f9;
+  box-shadow: 0 5px 18px #20332912;
+}
+.exercise-window:not(.is-expanded) .exercise-window-body {
+  padding: 20px;
+  pointer-events: none;
+  user-select: none;
+}
+.exercise-window:not(.is-expanded) .exercise-window-frame:hover {
+  transform: translateY(-5px) scale(1.012);
+  box-shadow: 0 16px 36px #20332926;
+}
+.exercise-window-open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: linear-gradient(transparent 45%, #f4f6f9ee 90%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 24px;
+  color: #f3eee2;
+}
+.exercise-window-open span {
+  background: #203329;
+  padding: 12px 20px;
+  border-radius: 6px;
+  transition: background .2s ease;
+}
+.exercise-window-open:hover span { background: #496147; }
+.exercise-window-open:focus-visible { outline-offset: -4px !important; }
+.exercise-window.is-expanded [hidden] { display: none !important; }
+.exercise-window.is-expanded .exercise-content { max-width: 1200px; min-height: 100%; padding-top: 52px; }
+.exercise-window.is-expanded .exercise-window-frame { animation: exercise-window-enter .28s ease-out; }
+.exercise-window.is-expanded .exercise-kicker { display: none; }
+.exercise-window-close {
+  position: fixed;
+  z-index: 10;
+  top: 12px;
+  right: 18px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #203329;
+  border-radius: 6px;
+  background: #203329;
+  color: #f3eee2;
+  font-size: 26px !important;
+  line-height: 1;
+}
+.exercise-window-close:hover { background: #496147; }
+@keyframes exercise-window-enter {
+  from { opacity: .65; transform: scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 520px) {
+  .exercise-window:not(.is-expanded) .exercise-window-body { padding: 10px; }
+  .exercise-window.is-expanded .exercise-content { padding-inline: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exercise-window .exercise-window-frame, .exercise-window-open span { transition: none; animation: none !important; }
+  .exercise-window:not(.is-expanded) .exercise-window-frame:hover { transform: none; }
+}
