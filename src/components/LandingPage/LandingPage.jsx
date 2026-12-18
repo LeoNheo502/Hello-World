@@ -5,9 +5,9 @@ export default function LandingPage({ exercises, panelRef }) {
     <main className="landing-page">
       <div className="landing-page__content">
         <section ref={panelRef} className="archive-panel" aria-labelledby="archive-title">
-          <p className="archive-label">MĐ501274 / LEARNING ARCHIVE</p>
+          <p className="archive-label">501250255 / LEARNING ARCHIVE</p>
           <h1 id="archive-title">Ứng dụng Web<span>.</span></h1>
-          <p className="archive-intro">Lưu Đức Hoàng · React & Vite</p>
+          <p className="archive-intro">Lưu Đức Hoàng · React Application</p>
           <nav className="archive-list" aria-label="Danh sách bài thực hành">
             {exercises.map(item => (
               <a key={item.id} href={`#/${item.id}`} className="archive-link">

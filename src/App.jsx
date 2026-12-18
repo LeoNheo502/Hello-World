@@ -72,7 +72,7 @@ export default function App() {
         <div className="exercise-shell" key={route}>
           <header className="exercise-header" hidden={isExpanded}>
             <a className="archive-home" href="#/" aria-label="Về trang chủ">← <span>Ứng dụng Web</span></a>
-            <span className="exercise-current">MĐ501274 <i>/</i> Bài {current?.number || '—'}</span>
+            <span className="exercise-current">501250255 <i>/</i> Bài {current?.number || '—'}</span>
             <nav className="exercise-pagination" aria-label="Điều hướng bài tập">
               {previous
                 ? <a href={`#/${previous.id}`} aria-label={`Bài trước: ${previous.number}`} title={`Bài ${previous.number}`}>←</a>
@@ -128,7 +128,7 @@ export default function App() {
           </main>
 
           <footer className="exercise-footer" hidden={isExpanded}>
-            <span>MĐ501274 / ỨNG DỤNG WEB</span>
+            <span>501250255 / LƯU ĐỨC HOÀNG</span>
             <span>REACT LEARNING ARCHIVE</span>
           </footer>
         </div>
