@@ -47,6 +47,21 @@
   gap: 12px;
 }
 .archive-workspace .exercise-header a { pointer-events: auto; }
+/* Stable contrast for archive navigation under the system dark preference. */
+.archive-workspace .exercise-header,
+.archive-workspace .exercise-current,
+.archive-workspace .archive-home,
+.archive-workspace .archive-home:visited {
+  color: var(--aw-ink);
+}
+.archive-workspace .exercise-pagination a,
+.archive-workspace .exercise-pagination a:visited {
+  color: var(--aw-ink);
+}
+.archive-workspace .exercise-pagination .nav-disabled {
+  color: #687568;
+}
+
 .archive-workspace .archive-home {
   font-size: .85rem;
   font-weight: 600;

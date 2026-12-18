@@ -1,3 +1,10 @@
+/* This archive intentionally uses one light, paper-based palette.
+   Prevent Chrome Auto Dark Theme from recoloring the navigation independently
+   of the beige canvas. Do not disable OS accessibility forced colors. */
+:root {
+  color-scheme: only light;
+}
+
 * {
   box-sizing: border-box;
 }
