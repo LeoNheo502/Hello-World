@@ -277,12 +277,13 @@
   pointer-events: auto;
   user-select: auto;
 }
-/* Close belongs to the scrolled application document, not the viewport. */
+/* Close stays visible while the application content scrolls.
+   Sticky is constrained to the application window, not the entire site. */
 .archive-window-close {
-  position: absolute;
+  position: sticky;
   z-index: 30;
   top: 12px;
-  right: 12px;
+  margin: 0 12px -42px auto;
   width: 42px;
   height: 42px;
   display: grid;

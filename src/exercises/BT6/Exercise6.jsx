@@ -3,19 +3,10 @@ import Header from './components/Header'
 import CreatePostForm from './components/CreatePostForm'
 import NewsFeed from './components/NewsFeed'
 import Footer from './components/Footer'
-import { initialPosts } from '../BT5/data/posts'
-import reactBoard from './assets/react-board.svg'
-import uxNotes from './assets/ux-notes.svg'
+import BoardFeedback from './components/BoardFeedback'
+import { forumPosts, TOPICS } from './data/forumPosts'
+import { loadForumPosts, saveForumPosts } from './lib/postStorage'
 import './exercise6.css'
-
-// The five original lesson-5 posts remain intact; two get local demo images.
-const demoTopics = { 1: 'React', 2: 'JavaScript', 3: 'React', 4: 'UI/UX', 5: 'Chia sẻ học tập' }
-const demoPosts = initialPosts.map(post => ({
-  ...post,
-  topic: demoTopics[post.id],
-  ...(post.id === 1 ? { image: reactBoard, imageAlt: 'Minh họa ghi chú học React' } : {}),
-  ...(post.id === 4 ? { image: uxNotes, imageAlt: 'Minh họa ghi chú về UI/UX và State' } : {}),
-}))
 
 // Normalize Vietnamese accents so e.g. "nguyen" also matches "Nguyễn".
 function normalizeSearch(value) {
@@ -25,11 +16,13 @@ function normalizeSearch(value) {
 }
 
 export default function Exercise6() {
-  const [posts, setPosts] = useState(demoPosts)
+  const [posts, setPosts] = useState(loadForumPosts)
+  const [storageError, setStorageError] = useState('')
   const [showFeed, setShowFeed] = useState(true)
   const [notice, setNotice] = useState('')
   const [search, setSearch] = useState('')
   const [topicFilter, setTopicFilter] = useState('Tất cả')
+  const topicCounts = Object.fromEntries(TOPICS.map(topic => [topic, posts.filter(post => post.topic === topic).length]))
 
   function handleAddPost(data) {
     const newPost = {
@@ -64,6 +57,24 @@ export default function Exercise6() {
   })
 
   useEffect(() => {
+    try {
+      saveForumPosts(posts)
+      setStorageError('')
+    } catch {
+      setStorageError('Không thể lưu dữ liệu trên trình duyệt này (có thể bộ nhớ đã đầy hoặc bị chặn). Bài mới chỉ còn trong phiên hiện tại.')
+    }
+  }, [posts])
+
+  function handleResetData() {
+    if (!window.confirm('Khôi phục 24 bài mẫu? Bài tự đăng, lượt thích và thay đổi xóa sẽ bị mất trên trình duyệt này.')) return
+    setPosts(forumPosts)
+    setSearch('')
+    setTopicFilter('Tất cả')
+    setShowFeed(true)
+    setNotice('Đã khôi phục 24 bài viết mẫu.')
+  }
+
+  useEffect(() => {
     // Still demonstrates syncing React state with the browser tab title.
     document.title = `Letters Social - ${posts.length} bài viết`
   }, [posts.length])
@@ -75,6 +86,9 @@ export default function Exercise6() {
       <div className="bt6-page">
         <CreatePostForm onAddPost={handleAddPost} />
         {notice && <p className="bt6-notice" role="status">{notice}</p>}
+        <p className={storageError ? 'bt6-storage-hint bt6-storage-hint--error' : 'bt6-storage-hint'} role={storageError ? 'alert' : undefined}>
+          {storageError || 'Lưu trên trình duyệt này: bài tự đăng, Like, xóa bài và ảnh đã nén sẽ còn sau khi tải lại trang. Không đồng bộ giữa các thiết bị.'}
+        </p>
 
         <section className="bt6-discover" aria-label="Tìm kiếm và điều khiển bảng tin">
           <div className="bt6-discover-heading">
@@ -95,11 +109,19 @@ export default function Exercise6() {
               <label className="bt6-search-topic" htmlFor="bt6-filter-topic">
                 <span>Chủ đề</span>
                 <select id="bt6-filter-topic" value={topicFilter} onChange={event => setTopicFilter(event.target.value)}>
-                  {['Tất cả', 'React', 'JavaScript', 'UI/UX', 'Chia sẻ học tập'].map(topic => <option key={topic} value={topic}>{topic}</option>)}
+                  <option value="Tất cả">Tất cả ({posts.length})</option>
+                  {TOPICS.map(topic => <option key={topic} value={topic}>{topic} ({topicCounts[topic]})</option>)}
                 </select>
               </label>
             </div>
           )}
+          <div className="bt6-board-tools">
+            {(search || topicFilter !== 'Tất cả') && (
+              <button type="button" className="bt6-secondary" onClick={() => { setSearch(''); setTopicFilter('Tất cả') }}>Xóa bộ lọc</button>
+            )}
+            <button type="button" className="bt6-secondary" onClick={handleResetData}>Khôi phục 24 bài mẫu</button>
+            <BoardFeedback />
+          </div>
         </section>
 
         {showFeed ? (

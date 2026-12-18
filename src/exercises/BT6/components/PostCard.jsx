@@ -2,6 +2,12 @@ import { useState } from 'react'
 
 export default function PostCard({ post, onLike, onDelete }) {
   const [imageExpanded, setImageExpanded] = useState(false)
+  const [likePulse, setLikePulse] = useState(0)
+
+  function handleLikeClick() {
+    setLikePulse(value => value + 1)
+    onLike(post.id)
+  }
   console.log('Render PostCard:', post.id)
 
   return (
@@ -26,9 +32,17 @@ export default function PostCard({ post, onLike, onDelete }) {
       </div>
 
       <footer className="bt6-post-actions">
-        <span aria-live="polite">{post.likes} lượt thích</span>
+        <span className="bt6-like-count" aria-live="polite"><strong key={post.likes} className="bt6-like-count-number">{post.likes}</strong> lượt thích</span>
         <div className="bt6-actions">
-          <button type="button" onClick={() => onLike(post.id)}>+ Thích</button>
+          <button type="button" className="bt6-like-button" onClick={handleLikeClick} aria-label={`Thích bài viết của ${post.author}`}>
+            <span key={`text-${likePulse}`} className={likePulse ? 'bt6-like-label bt6-like-label--pulse' : 'bt6-like-label'}>+ Thích</span>
+            {likePulse > 0 && (
+              <span key={`pop-${likePulse}`} className="bt6-like-fx" aria-hidden="true">
+                <span className="bt6-like-ring" />
+                <span className="bt6-like-plus">+1</span>
+              </span>
+            )}
+          </button>
           <button type="button" className="bt6-secondary" onClick={() => onDelete(post.id)}>Xóa</button>
         </div>
       </footer>

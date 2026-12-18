@@ -3,6 +3,41 @@ import { useRef, useState } from 'react'
 const MAX_CONTENT_LENGTH = 250
 const MAX_IMAGE_SIZE = 3 * 1024 * 1024
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+const MAX_SAVED_IMAGE_LENGTH = 240000 // ~175 KB after base64 decoding
+
+// Compress larger uploads to fit the browser's limited localStorage quota.
+// Large GIFs become a static JPEG preview; small GIFs are kept as-is.
+function prepareImageForStorage(dataUrl) {
+  if (dataUrl.length <= MAX_SAVED_IMAGE_LENGTH) return Promise.resolve(dataUrl)
+  return new Promise((resolve, reject) => {
+    const image = new Image()
+    image.onerror = () => reject(new Error('Không thể xử lý ảnh này.'))
+    image.onload = () => {
+      try {
+        const canvas = document.createElement('canvas')
+        const context = canvas.getContext('2d')
+        if (!context) throw new Error('Không thể nén ảnh.')
+        const longest = Math.max(image.naturalWidth, image.naturalHeight)
+        let maxDimension = 1100
+        let quality = 0.82
+        for (let attempt = 0; attempt < 8; attempt += 1) {
+          const scale = Math.min(1, maxDimension / longest)
+          canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
+          canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
+          context.fillStyle = '#f3eee2'
+          context.fillRect(0, 0, canvas.width, canvas.height)
+          context.drawImage(image, 0, 0, canvas.width, canvas.height)
+          const result = canvas.toDataURL('image/jpeg', quality)
+          if (result.length <= MAX_SAVED_IMAGE_LENGTH) return resolve(result)
+          maxDimension *= 0.76
+          quality = Math.max(0.46, quality - 0.07)
+        }
+        reject(new Error('Ảnh quá phức tạp để lưu cục bộ. Hãy chọn ảnh khác.'))
+      } catch (error) { reject(error) }
+    }
+    image.src = dataUrl
+  })
+}
 
 function sanitizeText(rawText) {
   return rawText.replace(/<[^>]*>/g, '').replace(/[ \t]+/g, ' ').trim()
@@ -42,10 +77,19 @@ export default function CreatePostForm({ onAddPost }) {
     setErrors(prev => ({ ...prev, image: '' }))
     setReading(true)
     const reader = new FileReader()
-    reader.onload = () => {
+    reader.onload = async () => {
       if (requestId !== selectionId.current) return
-      setImage({ src: String(reader.result), name: file.name })
-      setReading(false)
+      try {
+        const src = await prepareImageForStorage(String(reader.result))
+        if (requestId !== selectionId.current) return
+        setImage({ src, name: file.name })
+      } catch {
+        if (requestId !== selectionId.current) return
+        setImage(null)
+        setErrors(prev => ({ ...prev, image: 'Không thể nén ảnh để lưu. Hãy chọn ảnh khác.' }))
+      } finally {
+        if (requestId === selectionId.current) setReading(false)
+      }
     }
     reader.onerror = () => {
       if (requestId !== selectionId.current) return
@@ -108,7 +152,7 @@ export default function CreatePostForm({ onAddPost }) {
         <div className="bt6-image-upload">
           <label htmlFor="bt6-image">Ảnh đính kèm <span>(không bắt buộc · tối đa 3 MB)</span></label>
           <input id="bt6-image" ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleImageChange} aria-describedby="bt6-image-hint" />
-          <small id="bt6-image-hint">JPG, PNG, WebP hoặc GIF — ảnh chỉ lưu tạm trong phiên sử dụng.</small>
+          <small id="bt6-image-hint">JPG, PNG, WebP hoặc GIF — ảnh lớn sẽ được nén để lưu trên trình duyệt này (GIF lớn thành ảnh tĩnh).</small>
           {errors.image && <small className="bt6-error" role="alert">{errors.image}</small>}
           {reading && <small role="status">Đang đọc ảnh...</small>}
           {image && (

@@ -237,12 +237,38 @@
 .bt6 .bt6-post-actions button { padding: 5px 9px; font-size: 11px; }
 .bt6-empty { padding: 20px 0; color: var(--bt6-muted); font-size: 13px; }
 .bt6-footer { border-top: 1px solid var(--bt6-line); text-align: center; padding: 17px 0 24px; color: var(--bt6-muted); font: 11px Consolas,monospace; }
-.bt6-feedback { font: 13px system-ui,sans-serif; text-align: left; max-width: 660px; margin: 0 auto 20px; }
-.bt6-feedback label { display: block; margin-bottom: 6px; }
-.bt6-feedback-row { display: flex; gap: 8px; }
-.bt6-feedback-row input { flex: 1; }
-.bt6-feedback-row button { flex-shrink: 0; }
-.bt6-feedback p { font-size: 11px; overflow-wrap: anywhere; }
+/* Board feedback is an optional tool beside search/filter, not the app footer. */
+.bt6-board-tools { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; margin-top: 12px; }
+.bt6-board-feedback { flex: 1 1 290px; min-width: 0; border-top: 1px solid var(--bt6-line); }
+.bt6-board-feedback > summary {
+  padding: 10px 0;
+  cursor: pointer;
+  color: var(--bt6-ink);
+  font-size: 12px;
+  font-weight: 700;
+  list-style-position: inside;
+}
+.bt6-board-feedback > summary > span {
+  display: inline-block;
+  margin-left: 8px;
+  color: var(--bt6-muted);
+  font: 10px Consolas, 'Courier New', monospace;
+  font-weight: 400;
+  letter-spacing: .03em;
+}
+.bt6-board-feedback[open] > summary { border-bottom: 1px solid var(--bt6-line); }
+.bt6-feedback-body { padding: 13px 0 4px; }
+.bt6-feedback-hint { margin: 0 0 12px; color: var(--bt6-muted); font-size: 12px; }
+.bt6-feedback-form { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.8fr); gap: 12px; align-items: start; }
+.bt6-feedback-form label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 700; min-width: 0; }
+.bt6-feedback-submit { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+.bt6-feedback-notice { margin: 10px 0 0; color: var(--bt6-muted); font-size: 12px; }
+.bt6-feedback-history { margin-top: 15px; padding-top: 10px; border-top: 1px solid var(--bt6-line); }
+.bt6-feedback-history h3 { margin: 0 0 7px; font-size: 12px; }
+.bt6-feedback-history ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.bt6-feedback-history li { display: flex; gap: 8px; font-size: 12px; background: var(--bt6-post); border: 1px solid var(--bt6-line); padding: 7px; overflow-wrap: anywhere; }
+.bt6-feedback-history li strong { min-width: 110px; color: var(--bt6-accent); }
+.bt6-footer { border-top: 1px solid var(--bt6-line); text-align: center; padding: 17px 0 24px; color: var(--bt6-muted); font: 11px Consolas,monospace; }
 @media (max-width: 600px) {
   .bt6-form-card { padding-inline: 12px; }
   .bt6-card-title { margin-inline: -12px; padding-inline: 12px; }
@@ -256,6 +282,67 @@
   .bt6-post-image-button img { height: 105px; }
   .bt6-post-actions { padding-inline: 10px; }
   .bt6-form-submit > span { display: none; }
-  .bt6-feedback-row { flex-direction: column; }
+  .bt6-feedback-form { grid-template-columns: minmax(0,1fr); }
+  .bt6-feedback-history li { flex-direction: column; gap: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { .bt6 *, .bt6 *::before, .bt6 *::after { transition: none !important; } }
+
+/* Small, repeatable Like feedback: no decorative stars and no layout shifts. */
+.bt6 .bt6-like-count { display: inline-flex; align-items: baseline; gap: 4px; }
+.bt6 .bt6-like-count-number { display: inline-block; font-variant-numeric: tabular-nums; }
+.bt6 button.bt6-like-button {
+  position: relative;
+  isolation: isolate;
+  background: var(--bt6-ink);
+  transform: translateY(0);
+  transition: transform .15s ease, background .15s ease;
+}
+.bt6 button.bt6-like-button:hover:not(:disabled) { background: #345744; transform: translateY(-2px); }
+.bt6 button.bt6-like-button:active:not(:disabled) { transform: scale(.95); }
+.bt6-like-label { display: block; position: relative; z-index: 1; }
+.bt6-like-label--pulse { animation: bt6-like-button-bounce .38s ease-out both; }
+.bt6-like-fx { pointer-events: none; position: absolute; inset: 0; z-index: 2; }
+.bt6-like-ring {
+  position: absolute;
+  inset: -3px;
+  border: 2px solid #985b2c;
+  animation: bt6-like-ripple .52s ease-out both;
+}
+.bt6-like-plus {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translate(-50%, 0);
+  padding: 2px 5px;
+  background: var(--bt6-accent);
+  color: white;
+  font: 700 12px Consolas, monospace;
+  white-space: nowrap;
+  animation: bt6-like-rise .68s ease-out both;
+}
+@keyframes bt6-like-button-bounce {
+  0% { transform: scale(1); }
+  30% { transform: scale(.87); }
+  68% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes bt6-like-ripple {
+  0% { opacity: .9; transform: scale(.85); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+@keyframes bt6-like-rise {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(.8); }
+  24% { opacity: 1; transform: translate(-50%, -11px) scale(1.08); }
+  100% { opacity: 0; transform: translate(-50%, -33px) scale(1); }
+}
+.bt6-storage-hint {
+  margin: 10px 0;
+  color: var(--bt6-muted);
+  font: 11px/1.5 Consolas, 'Courier New', monospace;
+}
+.bt6-storage-hint--error { color: var(--bt6-error); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .bt6-like-label--pulse, .bt6-like-ring, .bt6-like-plus { animation: none !important; }
+  .bt6-like-ring, .bt6-like-plus { display: none; }
+  .bt6 button.bt6-like-button { transition: none !important; transform: none !important; }
+}
