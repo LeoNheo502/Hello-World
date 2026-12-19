@@ -1,26 +1,15 @@
-// src/lib/forest/interaction.js
-//
-// Pointer/touch interaction physics and particle simulation — ported from
-// the V5.3 reference's deform()/stroke()/drawWood()/radius()/drawLeaves()/
-// poof()/frame() pointer+particle sections (Constitution Principle I for
-// the physics constants, FR-010/FR-011/FR-012 for the interaction contract).
-// stroke()'s grayscale gradient is kept byte-for-byte: it is only a
-// luminance proxy baked into the offscreen `wood` raster — the actual bark
-// color palette lives in render.js (see research.md R1).
+import { clamp, smooth, mix, dist, lerp, TAU } from './random'
+import { leafShade } from './render'
 
-import { clamp, smooth, mix, dist, lerp } from './random'
-
-export function deform(state, q, t) {
-  const { S, cfg, track, focus, age, curveStart, oldCurve, newCurve } = state
+function deform(state, q, t, rotationScale, k) {
+  const { S, cfg, focus, age, oldCurve, newCurve } = state
   const flex = smooth(0, S * 0.37, dist(q, t.root))
   const x = q.x - t.root.x
   const y = q.y - t.root.y
-  let a = Math.atan2(track.y - t.root.y, track.x - t.root.x) - t.angle
-  a = Math.atan2(Math.sin(a), Math.cos(a))
-  const rotation = clamp(a * 0.17, -0.25, 0.25) * cfg.track * track.p * flex
-  let dx = x * (Math.cos(rotation) - 1) - y * Math.sin(rotation)
-  let dy = x * Math.sin(rotation) + y * (Math.cos(rotation) - 1)
-  const k = smooth(0, 1.7, age - curveStart)
+  const rotation = rotationScale * flex
+  const sin = Math.sin(rotation), cos = Math.cos(rotation) - 1
+  let dx = x * cos - y * sin
+  let dy = x * sin + y * cos
   const amp = S * 0.032 * cfg.curve * flex
   dx += amp * mix(Math.sin(q.y / (S * 0.22) + oldCurve + t.phase), Math.sin(q.y / (S * 0.22) + newCurve + t.phase), k)
   dy += amp * mix(Math.cos(q.x / (S * 0.19) + oldCurve + t.phase), Math.cos(q.x / (S * 0.19) + newCurve + t.phase), k)
@@ -79,17 +68,23 @@ export function drawWood(state) {
   wood.lineCap = 'round'
   wood.lineJoin = 'round'
 
+  const { track, cfg } = state
+  const k = smooth(0, 1.7, age - state.curveStart)
   for (const t of trees) {
+    const angle = Math.atan2(track.y - t.root.y, track.x - t.root.x) - t.angle
+    const turn = Math.atan2(Math.sin(angle), Math.cos(angle))
+    const scale = clamp(turn * 0.17, -0.25, 0.25) * cfg.track * track.p
     let nearest = Infinity
     let hit = null
     let normal = null
     for (const b of t.branches) {
       const progress = clamp((age - b.start) / b.duration, 0, 1) * 10
       if (!progress) continue
-      const pts = b.points.map((q) => deform(state, q, t))
+      let next = deform(state, b.points[0], t, scale, k)
       for (let i = 1; i <= Math.ceil(progress); i++) {
-        const a = pts[i - 1]
-        const q = lerp(a, pts[i], Math.min(1, progress - i + 1))
+        const a = next
+        next = deform(state, b.points[i], t, scale, k)
+        const q = lerp(a, next, Math.min(1, progress - i + 1))
         const width = mix(b.width, b.tipWidth, (i - 1) / 10)
         stroke(state, a, q, width)
         if (pointer.active) {
@@ -118,18 +113,14 @@ export function drawWood(state) {
   }
 }
 
-/**
- * A local displacement field, not a circular eraser. Crown phase and smooth
- * spatial variation make neighboring leaves bend in small coherent groups.
- * Movement remains inside the original canopy's ownership map.
- */
 function displacedLeaf(state, c) {
   const { focus, cfg, noise, CW, CH, cols, rows, owners } = state
   const dx = c.x - focus.x
   const dy = c.y - focus.y
-  const d = Math.hypot(dx, dy)
   const R = cfg.smallCursor * 0.65
-  if (focus.p < 0.002 || d > R * 1.65) return null
+  if (Math.abs(dx) > R * 1.65 || Math.abs(dy) > R * 1.65) return null
+  const d = Math.hypot(dx, dy)
+  if (d > R * 1.65) return null
 
   const a = d > 0.01 ? Math.atan2(dy, dx) : c.phase
   const wave = Math.sin(a * 3 + noise[7]) * 0.19 + Math.cos(a * 2 + noise[8]) * 0.12
@@ -170,50 +161,38 @@ function displacedLeaf(state, c) {
 }
 
 export function drawLeaves(state) {
-  const { leafGrid, leafTone, leafLight, leafSeam, hidden, cells, age, lastClick, movingLeaves } = state
-  leafGrid.fill(0)
+  const { leaves, movingLeaves, cells, age, lastClick, clearingMask } = state
+  const interactive = state.focus.p >= 0.002
+  leaves.fill(null)
   movingLeaves.length = 0
-  if (hidden) return
-
   for (const c of cells) {
-    if (state.clearingMask && !state.clearingMask[c.index]) continue
+    if (clearingMask && !clearingMask[c.index]) continue
     const grow = smooth(0, 0.7, age - Math.max(c.birth, lastClick + 1.8 + c.order * 2))
     if (grow < 0.015) continue
     const den = c.tone * grow
-    const moved = displacedLeaf(state, c)
+    const moved = interactive && displacedLeaf(state, c)
     if (moved) {
-      // Render at fractional coordinates: no hard-edged grid snapping or
-      // density erasure, and the leaf smoothly returns as focus.p decays.
-      movingLeaves.push({ ...moved, den, tone: c.tone, light: c.light, seam: c.seam })
-      continue
+      movingLeaves.push({ ...moved, den, band: leafShade(c.tone, c.light, c.seam) })
+    } else {
+      c.den = Math.fround(den)
+      leaves[c.index] = c
     }
-    const index = c.index
-    leafGrid[index] = 1 - (1 - leafGrid[index]) * (1 - den)
-    leafTone[index] = c.tone
-    leafLight[index] = c.light
-    leafSeam[index] = c.seam
   }
 }
 
 export function poof(state, x = state.W / 2, y = state.H / 2) {
-  const { cols, CW, CH, leafGrid, leafTone, leafLight, leafSeam, movingLeaves } = state
-  const candidates = []
-  for (let i = 0; i < leafGrid.length; i++) {
-    if (leafGrid[i] < 0.14) continue
-    candidates.push({ x: (i % cols) * CW + CW / 2, y: Math.floor(i / cols) * CH + CH / 2,
-      den: leafGrid[i], tone: leafTone[i], light: leafLight[i], seam: leafSeam[i] })
-  }
-  for (const leaf of movingLeaves) if (leaf.den >= 0.14) candidates.push(leaf)
-  // Ignore repeat clicks when foliage is already gone: they must not keep
-  // postponing the scheduled regrowth indefinitely.
+  const { CH, leaves, movingLeaves } = state
+  const visible = leaf => leaf && leaf.den >= 0.14
+  const candidates = leaves.filter(visible)
+  for (const leaf of movingLeaves) if (visible(leaf)) candidates.push(leaf)
+  // A repeat click on bare branches must not postpone regrowth.
   if (!candidates.length) return
 
   const sample = state.stream('particle-sample', state.season + 1)
   const r = state.stream('particles', state.season + 1)
   const limit = Math.min(2600, Math.max(300, Math.round(state.W * state.H / 440)), candidates.length)
-  // Partial Fisher-Yates: bounded and evenly sampled across the entire
-  // canopy, unlike truncating a row-major array to its last 5000 entries.
-  state.particles = []
+  // Partial Fisher-Yates preserves sampling across the full canopy.
+  state.particles.length = 0
   if (!state.reducedMotion) for (let i = 0; i < limit; i++) {
     const j = i + Math.floor(sample() * (candidates.length - i))
     ;[candidates[i], candidates[j]] = [candidates[j], candidates[i]]
@@ -229,18 +208,16 @@ export function poof(state, x = state.W / 2, y = state.H / 2) {
       opacity: mix(0.72, 1, c.den),
       size: CH * mix(1.15, 1.75, r()),
       char: '+*#%;'[Math.floor(r() * 5)],
-      tone: c.tone, light: c.light, seam: c.seam,
+      band: c.band,
     })
   }
   state.oldCurve = state.newCurve
   state.season++
-  state.newCurve = state.stream('curve', state.season)() * Math.PI * 2
+  state.newCurve = state.stream('curve', state.season)() * TAU
   state.curveStart = state.lastClick = state.age
-  state.hidden = false
   state.pendingRegrowth = true
 }
 
-/** Pointer/track smoothing + gravity-particle integration. Same constants as V5.3 frame(). */
 export function tickPhysics(state, dt) {
   const { pointer, focus, track, particles, H } = state
   const f = 1 - Math.exp(-dt * 12)
@@ -257,21 +234,19 @@ export function tickPhysics(state, dt) {
   track.y += (pointer.y - track.y) * g
   track.p += ((pointer.active ? 1 : 0) - track.p) * g
 
+  const drag = Math.exp(-dt * 0.5)
+  let kept = 0
   for (const q of particles) {
     q.age += dt
     q.vy += 145 * dt
-    q.vx *= Math.exp(-dt * 0.5)
+    q.vx *= drag
     q.x += q.vx * dt
     q.y += q.vy * dt
+    if (q.age < q.life && q.y < H + 30) particles[kept++] = q
   }
-  state.particles = particles.filter((q) => q.age < q.life && q.y < H + 30)
+  particles.length = kept
 }
 
-/**
- * Attaches pointer/touch listeners scoped to `canvas` only (never
- * document/window), so future sibling navigation/links/text selection are
- * never intercepted (spec FR-012). Returns a cleanup function.
- */
 export function attachInteraction(state, canvas, onActivity) {
   const pos = (e) => {
     const b = canvas.getBoundingClientRect()
@@ -308,17 +283,10 @@ export function attachInteraction(state, canvas, onActivity) {
     state.down = null
   }
 
-  canvas.addEventListener('pointermove', onMove)
-  canvas.addEventListener('pointerdown', onDown)
-  canvas.addEventListener('pointerup', onUp)
-  canvas.addEventListener('pointerleave', onLeave)
-  canvas.addEventListener('pointercancel', onLeave)
-
+  const handlers = { pointermove: onMove, pointerdown: onDown, pointerup: onUp,
+    pointerleave: onLeave, pointercancel: onLeave }
+  for (const [type, fn] of Object.entries(handlers)) canvas.addEventListener(type, fn)
   return () => {
-    canvas.removeEventListener('pointermove', onMove)
-    canvas.removeEventListener('pointerdown', onDown)
-    canvas.removeEventListener('pointerup', onUp)
-    canvas.removeEventListener('pointerleave', onLeave)
-    canvas.removeEventListener('pointercancel', onLeave)
+    for (const [type, fn] of Object.entries(handlers)) canvas.removeEventListener(type, fn)
   }
 }
