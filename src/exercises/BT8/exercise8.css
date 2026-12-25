@@ -1,0 +1,78 @@
+.bt8 .bt8-error { color:#9c3025; }
+.bt8-fields { border:0; padding:0; margin:0; min-width:0; display:flex; flex-direction:column; gap:12px; }
+ .bt8-api-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; }
+ .bt8-api-actions > small { flex-basis:100%; text-align:right; }
+.bt8-session { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+.bt8-guest { color:#586756; font:12px var(--mono); }
+.bt8.bt6 .bt8-session-action {
+  padding:5px 8px;
+  border:1px solid #9daa92;
+  background:#eef0de;
+  color:#294939;
+  font:12px var(--mono);
+}
+.bt8-login-backdrop {
+  position:fixed;
+  inset:0;
+  z-index:1200;
+  display:grid;
+  place-items:center;
+  padding:18px;
+  background:rgb(22 31 25 / 58%);
+}
+.bt8-login-dialog {
+  width:min(420px,100%);
+  color:#26352c;
+  background:#f7f5e9;
+  border:2px solid #6e8064;
+  box-shadow:0 12px 40px rgb(0 0 0 / 28%);
+}
+.bt8-login-bar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:5px 9px;
+  color:#344b38;
+  background:#dfe6d2;
+  border-bottom:1px solid #b9bfaa;
+  font: bold 11px var(--mono);
+}
+.bt8.bt6 .bt8-login-bar button {
+  padding:0 4px;
+  border:0;
+  background:transparent;
+  color:#344b38;
+  font:22px/1 Arial,sans-serif;
+}
+.bt8-login-dialog form { display:grid; gap:11px; padding:18px; }
+.bt8-login-dialog h2 { margin:0; color:#803b25; font:bold 25px Georgia,serif; }
+.bt8-login-dialog p { margin:0; font-size:13px; }
+.bt8-login-dialog label { display:grid; gap:4px; color:#3c4d3e; font:12px var(--mono); }
+.bt8-login-dialog input {
+  width:100%;
+  padding:8px 9px;
+  border:1px solid #9daa92;
+  border-radius:0;
+  background:#fffef6;
+  color:#26352c;
+  font:14px Arial,sans-serif;
+}
+.bt8-login-error { color:#9c3025; }
+.bt8-login-actions { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
+.bt8.bt6 .bt8-login-actions button {
+  padding:7px 10px;
+  border:1px solid #294939;
+  border-radius:0;
+  background:#295142;
+  color:#fffdf2;
+}
+.bt8.bt6 .bt8-login-actions .bt8-login-cancel {
+  background:transparent;
+  color:#294939;
+  border-color:#9daa92;
+}
+.bt8-login-dialog small { color:#586756; font-size:11px; }
+@media(max-width:760px) {
+  .bt8-session { margin-left:auto; }
+  .bt8-login-actions { flex-direction:column-reverse; }
+}

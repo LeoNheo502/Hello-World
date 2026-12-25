@@ -255,11 +255,12 @@ export function attachInteraction(state, canvas, onActivity) {
     state.pointer.active = true
   }
   const onMove = (e) => {
+    if (!state.interactionEnabled) return
     pos(e)
     onActivity?.()
   }
   const onDown = (e) => {
-    if (e.button !== 0) return
+    if (!state.interactionEnabled || e.button !== 0) return
     pos(e)
     state.down = { x: state.pointer.x, y: state.pointer.y, time: performance.now() }
     try {
@@ -270,6 +271,7 @@ export function attachInteraction(state, canvas, onActivity) {
     onActivity?.()
   }
   const onUp = (e) => {
+    if (!state.interactionEnabled) return
     pos(e)
     if (state.down && dist(state.pointer, state.down) < 8 && performance.now() - state.down.time < 500) {
       poof(state, state.pointer.x, state.pointer.y)

@@ -29,6 +29,30 @@ export function createForest(canvas, options = {}) {
   let dt = 0.033
   let destroyed = false
   let grownAt = 0
+  let mode = options.mode ?? 'interactive'
+  let needsPaint = true
+  state.interactionEnabled = mode === 'interactive'
+
+  function stop() {
+    if (frame !== null) cancelAnimationFrame(frame)
+    frame = null
+    last = 0
+  }
+
+  // Directory is a static scene, not a second active graphics application.
+  // Keep the same seed, geometry and current season when changing modes.
+  function settle() {
+    state.pointer.active = false
+    state.down = null
+    state.focus.p = state.track.p = 0
+    state.focus.dx = state.focus.dy = 0
+    state.age = Math.max(state.age, grownAt, state.lastClick + 5.01)
+    state.particles.length = 0
+    if (state.pendingRegrowth) {
+      state.pendingRegrowth = false
+      buildLeaves(state)
+    }
+  }
 
   function paint() {
     drawWood(state)
@@ -37,14 +61,14 @@ export function createForest(canvas, options = {}) {
   }
 
   function wake() {
-    if (!destroyed && frame === null && state.cols) {
+    if (!destroyed && mode === 'interactive' && !document.hidden && frame === null && state.cols) {
       last = 0
       frame = requestAnimationFrame(tick)
     }
   }
 
   function tick(now) {
-    if (destroyed) return
+    if (destroyed || mode !== 'interactive' || document.hidden) { stop(); return }
     if (now - last >= 33) {
       if (last) dt = Math.min(0.12, (now - last) / 1000)
       else if (reduced) dt = 0.033
@@ -59,9 +83,14 @@ export function createForest(canvas, options = {}) {
       paint()
 
       // Once growth and motion finish, the canvas retains the final frame.
-      const epsilon = reduced ? 0.01 : 1e-9
+      const epsilon = 0.002
       if (state.age >= grownAt && sinceClick > 5 && !state.particles.length &&
           !state.pointer.active && state.focus.p < epsilon && state.track.p < epsilon) {
+        // Draw the exact resting pose once, then stop scheduling work.
+        if (state.focus.p || state.track.p) {
+          state.focus.p = state.track.p = 0
+          paint()
+        }
         frame = null
         return
       }
@@ -70,7 +99,7 @@ export function createForest(canvas, options = {}) {
   }
 
   function resize() {
-    if (destroyed) return
+    if (destroyed || mode === 'paused' || document.hidden) return
     const box = canvas.getBoundingClientRect()
     const W = Math.round(box.width), H = Math.round(box.height)
     const dpr = Math.min(2, window.devicePixelRatio || 1)
@@ -105,25 +134,56 @@ export function createForest(canvas, options = {}) {
     }
     const previous = state.clearingMask
     updateClearing(state)
-    if (changed || previous !== state.clearingMask) {
-      if (reduced || state.age >= grownAt) paint()
-      else wake()
+    if (changed || previous !== state.clearingMask || needsPaint) {
+      needsPaint = false
+      if (mode === 'static') {
+        settle()
+        paint()
+      } else if (reduced || state.age >= grownAt) {
+        paint()
+        if (state.pendingRegrowth || state.particles.length) wake()
+      } else wake()
+    }
+  }
+
+  function setMode(next) {
+    if (mode === next) return
+    stop()
+    mode = next
+    state.interactionEnabled = mode === 'interactive'
+    state.pointer.active = false
+    state.down = null
+    needsPaint = true
+  }
+
+  function onVisibility() {
+    if (document.hidden) {
+      stop()
+      state.pointer.active = false
+      state.down = null
+    } else {
+      needsPaint = true
+      resize()
+      if (mode === 'interactive' && (state.focus.p || state.track.p || state.pendingRegrowth || state.age < grownAt)) wake()
     }
   }
 
   const detach = attachInteraction(state, canvas, wake)
+  document.addEventListener('visibilitychange', onVisibility)
   resize()
   return {
     resize,
+    setMode,
     setClearingElement(element) {
       if (state.clearingElement === element) return
       state.clearingElement = element
-      resize()
+      needsPaint = true
     },
     destroy() {
       if (destroyed) return
       destroyed = true
-      if (frame !== null) cancelAnimationFrame(frame)
+      stop()
+      document.removeEventListener('visibilitychange', onVisibility)
       detach()
     },
   }

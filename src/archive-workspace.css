@@ -119,7 +119,7 @@
   width: min(100%, 760px);
   padding: 24px 20px;
   margin: auto;
-  animation: archive-arrival .32s cubic-bezier(.2,.8,.2,1) both;
+  animation: archive-arrival .22s ease-out both;
   pointer-events: auto;
 }
 .archive-module-intro { padding: 0 10px; }
@@ -152,13 +152,27 @@
   box-shadow: none;
   transform: translateY(0) scale(1);
   height: clamp(250px, 45vh, 430px);
-  overflow: hidden;
-  transition: transform .26s cubic-bezier(.2,.85,.25,1), box-shadow .26s ease;
+  overflow: visible;
+  transition: transform .22s cubic-bezier(.2,.85,.25,1);
 }
 .archive-workspace:not(.archive-workspace--expanded) .archive-application-window:hover,
 .archive-workspace:not(.archive-workspace--expanded) .archive-application-window:focus-within {
   transform: translateY(-8px) scale(1.01);
+}
+/* Fade an already painted, hard shadow rather than animating box-shadow. */
+.archive-workspace:not(.archive-workspace--expanded) .archive-application-window::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   box-shadow: 10px 16px 0 #2033292b;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s ease;
+}
+.archive-workspace:not(.archive-workspace--expanded) .archive-application-window:hover::before,
+.archive-workspace:not(.archive-workspace--expanded) .archive-application-window:focus-within::before {
+  opacity: 1;
 }
 .archive-application-chrome {
   height: 34px;
@@ -181,6 +195,8 @@
   user-select: none;
 }
 .archive-application-body > * { margin-inline: auto; }
+.archive-workspace:not(.archive-workspace--expanded) .archive-application-body { contain: paint; }
+/* The preview is one real button; its hover label is a separate, fixed layer. */
 .archive-window-launch {
   position: absolute;
   inset: 0;
@@ -188,36 +204,60 @@
   height: 100%;
   border: 0;
   border-radius: 0;
+  padding: 0;
   background: transparent;
-  transition: background .22s ease;
-  display: flex;
-  align-items: end;
-  justify-content: center;
-  padding: 22px;
   cursor: pointer;
-  color: var(--aw-paper);
-  font: 600 .86rem Consolas, monospace;
 }
-.archive-window-launch span {
-  padding: 12px 18px;
-  background: var(--aw-ink);
+.archive-window-launch:focus-visible {
+  outline: 2px solid var(--aw-copper);
+  outline-offset: -5px;
+}
+/* Keyboard-only hint. The pointer label never intercepts clicks. */
+.archive-window-launch:focus-visible::after {
+  content: 'ENTER ↗';
+  position: absolute;
+  top: 5px;
+  right: 12px;
+  padding: 2px 6px;
+  background: var(--aw-paper);
+  color: var(--aw-ink);
+  font: 600 .72rem/1.4 Consolas, 'Courier New', monospace;
+}
+.archive-cursor-label {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  will-change: transform, opacity;
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity .22s ease, transform .26s cubic-bezier(.2,.85,.25,1), background .18s ease;
+  transition: opacity .14s ease;
 }
-/* The window remains fully clickable, but the label appears only on intent. */
-.archive-workspace:not(.archive-workspace--expanded) .archive-application-window:hover .archive-window-launch,
-.archive-workspace:not(.archive-workspace--expanded) .archive-application-window:focus-within .archive-window-launch {
-  background: linear-gradient(180deg, transparent 48%, #f9faf7d8 100%);
+/* A compact, opaque editorial CTA: no decoration competing with the forest. */
+.archive-cursor-chip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 40px;
+  padding: 0 13px 0 15px;
+  background: var(--aw-ink);
+  color: var(--aw-paper);
+  border: 1px solid var(--aw-ink);
+  border-radius: 3px;
+  font: 600 .9rem/1 system-ui, sans-serif;
+  letter-spacing: .01em;
+  transform: scale(.88);
+  transform-origin: center;
+  transition: transform .16s cubic-bezier(.2,.8,.25,1);
 }
-.archive-workspace:not(.archive-workspace--expanded) .archive-application-window:hover .archive-window-launch span,
-.archive-workspace:not(.archive-workspace--expanded) .archive-application-window:focus-within .archive-window-launch span {
-  opacity: 1;
-  transform: translateY(0);
+.archive-cursor-chip svg { display: block; flex: 0 0 auto; color: #e1c39a; }
+.archive-cursor-label[data-visible='true'] { opacity: 1; }
+.archive-cursor-label[data-visible='true'] .archive-cursor-chip { transform: scale(1); }
+@media (any-hover: none) {
+  .archive-cursor-label { display: none; }
 }
-.archive-window-launch b { font-weight: normal; margin-left: 10px; }
-.archive-window-launch:hover span { background: var(--aw-muted); }
-.archive-window-launch:focus-visible { outline: 2px solid var(--aw-copper); outline-offset: -5px; }
 .archive-module-note {
   display: flex;
   gap: 12px;
@@ -300,8 +340,8 @@
 .archive-window-close:focus-visible { outline: 2px solid var(--aw-copper); outline-offset: 3px; }
 
 @keyframes archive-arrival {
-  from { opacity: .55; transform: translateY(9px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: .55; }
+  to { opacity: 1; }
 }
 @keyframes archive-window-enter {
   from { opacity: .65; transform: scale(.97); }

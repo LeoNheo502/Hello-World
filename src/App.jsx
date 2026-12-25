@@ -5,11 +5,13 @@ import Exercise3 from './exercises/BT3/Exercise3'
 import Exercise4 from './exercises/BT4/Exercise4'
 import Exercise5 from './exercises/BT5/Exercise5'
 import Exercise6 from './exercises/BT6/Exercise6'
+import Exercise7 from './exercises/BT7/Exercise7'
+import Exercise8 from './exercises/BT8/Exercise8'
 import { exercises } from './exercises/catalog'
 import './App.css'
 import './archive-workspace.css'
 
-const pages = { bt3: Exercise3, bt4: Exercise4, bt5: Exercise5, bt6: Exercise6 }
+const pages = { bt3: Exercise3, bt4: Exercise4, bt5: Exercise5, bt6: Exercise6, bt7: Exercise7, bt8: Exercise8 }
 const getRoute = () => window.location.hash.replace(/^#\/?/, '').replace(/\/$/, '')
 
 export default function App() {
@@ -17,8 +19,9 @@ export default function App() {
   const [expanded, setExpanded] = useState(false)
   const clearingRef = useRef(null)
   const contentRef = useRef(null)
-  const openRef = useRef(null)
+  const cursorLabelRef = useRef(null)
   const closeRef = useRef(null)
+  const cursorMotion = useRef({ frame: null, x: 0, y: 0, width: 0, height: 0 })
 
   const Exercise = Object.hasOwn(pages, route) ? pages[route] : null
   const currentIndex = exercises.findIndex(item => item.id === route)
@@ -27,18 +30,61 @@ export default function App() {
   const next = currentIndex >= 0 ? exercises[currentIndex + 1] : null
   const isExpanded = Boolean(Exercise && expanded)
 
+  // At most one compositor transform per displayed frame. Measure once on
+  // entry, never read layout on every pointermove.
+  function moveCursorLabel(event) {
+    const label = cursorLabelRef.current
+    if (!label || event.pointerType !== 'mouse') return
+    const motion = cursorMotion.current
+    motion.x = event.clientX
+    motion.y = event.clientY
+    if (!motion.width) {
+      motion.width = label.offsetWidth
+      motion.height = label.offsetHeight
+    }
+    if (motion.frame !== null) return
+    motion.frame = requestAnimationFrame(() => {
+      motion.frame = null
+      if (cursorLabelRef.current !== label) return
+      const offset = 14, edge = 10
+      const x = motion.x + offset + motion.width > window.innerWidth - edge
+        ? motion.x - offset - motion.width : motion.x + offset
+      const y = motion.y + offset + motion.height > window.innerHeight - edge
+        ? motion.y - offset - motion.height : motion.y + offset
+      label.style.transform = `translate3d(${Math.max(edge, x)}px, ${Math.max(edge, y)}px, 0)`
+      if (label.dataset.visible !== 'true') label.dataset.visible = 'true'
+    })
+  }
+
+  function hideCursorLabel() {
+    const motion = cursorMotion.current
+    if (motion.frame !== null) cancelAnimationFrame(motion.frame)
+    motion.frame = null
+    motion.width = motion.height = 0
+    if (cursorLabelRef.current) delete cursorLabelRef.current.dataset.visible
+  }
+
   useEffect(() => {
     const onChange = () => {
+      hideCursorLabel()
       setExpanded(false)
       setRoute(getRoute())
     }
+    const onBlur = hideCursorLabel
     window.addEventListener('hashchange', onChange)
-    return () => window.removeEventListener('hashchange', onChange)
+    window.addEventListener('blur', onBlur)
+    window.addEventListener('resize', onBlur)
+    return () => {
+      window.removeEventListener('hashchange', onChange)
+      window.removeEventListener('blur', onBlur)
+      window.removeEventListener('resize', onBlur)
+      hideCursorLabel()
+    }
   }, [])
 
   useEffect(() => {
-    // BT05/BT06 demonstrate useEffect by managing their own document titles.
-    if (route === 'bt5' || route === 'bt6') return
+    // BT05/BT06/BT07 demonstrate useEffect by managing their own document titles.
+    if (route === 'bt5' || route === 'bt6' || route === 'bt7' || route === 'bt8') return
     document.title = current
       ? `BT${current.number} | Ứng dụng Web`
       : 'Ứng dụng Web | Learning Archive'
@@ -64,7 +110,7 @@ export default function App() {
   return (
     <div className={`archive-workspace${route ? ' archive-workspace--module' : ' archive-workspace--landing'}${isExpanded ? ' archive-workspace--expanded' : ''}`}>
       {/* A single, persistent procedural forest: navigation never re-rolls the world. */}
-      <ForestCanvas className="archive-workspace__forest" clearingRef={clearingRef} sceneKey={`${route || 'home'}:${isExpanded ? 'open' : 'preview'}`} />
+      <ForestCanvas className="archive-workspace__forest" clearingRef={clearingRef} mode={isExpanded ? 'paused' : route ? 'static' : 'interactive'} sceneKey={`${route || 'home'}:${isExpanded ? 'open' : 'preview'}`} />
 
       {!route ? (
         <LandingPage exercises={exercises} panelRef={clearingRef} />
@@ -108,9 +154,19 @@ export default function App() {
                     <Exercise />
                   </div>
                   {!isExpanded && (
-                    <button ref={openRef} className="archive-window-launch" type="button" onClick={() => setExpanded(true)} aria-label={`Mở bài ${current?.number}: ${current?.title}`}>
-                      <span>Mở ứng dụng <b aria-hidden="true">↗</b></span>
-                    </button>
+                    <button
+                      className="archive-window-launch"
+                      type="button"
+                      aria-label={`Mở bài ${current?.number}: ${current?.title}`}
+                      onPointerEnter={moveCursorLabel}
+                      onPointerMove={moveCursorLabel}
+                      onPointerLeave={hideCursorLabel}
+                      onPointerCancel={hideCursorLabel}
+                      onClick={() => {
+                        hideCursorLabel()
+                        setExpanded(true)
+                      }}
+                    />
                   )}
                 </div>
                 <p className="archive-module-note" hidden={isExpanded}>
@@ -131,6 +187,16 @@ export default function App() {
             <span>501250255 / LƯU ĐỨC HOÀNG</span>
             <span>REACT LEARNING ARCHIVE</span>
           </footer>
+        </div>
+      )}
+      {Exercise && !isExpanded && (
+        <div key={`cursor:${route}`} ref={cursorLabelRef} className="archive-cursor-label" aria-hidden="true">
+          <span className="archive-cursor-chip">
+            <span>View</span>
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true">
+              <path d="M4 12 12 4M5 4h7v7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
+            </svg>
+          </span>
         </div>
       )}
     </div>
