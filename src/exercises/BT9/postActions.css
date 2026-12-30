@@ -1,0 +1,15 @@
+/* BT09 only: retain existing theme and board layout. */
+.bt9.bt6 .bt9-home-return { justify-content: flex-start; align-items: center; padding: 6px 0; gap: 8px; }
+.bt9.bt6 .bt9-home-return button { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; }
+.bt9.bt6 .bt9-home-return button[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.bt9 .bt7-post-meta { display: flex; flex-wrap: wrap; align-items: center; }
+.bt9 .bt7-post-meta .bt6-post-menu { margin-inline-start: auto; flex: 0 0 auto; }
+.bt9.bt6 .bt7-post-meta .bt6-menu-trigger { font: bold 22px/1 Arial, sans-serif; }
+.bt9 .bt9-pinned-label, .bt9 .bt9-edited-label { color: var(--bt6-muted); font: 12px Arial, sans-serif; }
+.bt9 .bt9-pinned-label { color: var(--bt6-accent); font-weight: 700; }
+.bt9 .bt9-edit-post { display: grid; gap: 6px; min-width: 0; margin: 8px 0; padding: 12px; border: 1px solid var(--bt6-line); background: var(--bt6-post); }
+.bt9 .bt9-edit-post label { font-size: 12px; font-weight: 600; }
+.bt9 .bt9-edit-post select, .bt9 .bt9-edit-post textarea { box-sizing: border-box; width: 100%; min-width: 0; border: 1px solid var(--bt6-line); padding: 8px; background: var(--bt6-paper); color: var(--bt6-ink); font: 14px/1.5 Arial, sans-serif; }
+.bt9 .bt9-edit-post textarea { resize: vertical; }
+.bt9 .bt9-edit-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.bt9.bt6 .bt9-edit-save { background: #294939; color: #faf7e9; }

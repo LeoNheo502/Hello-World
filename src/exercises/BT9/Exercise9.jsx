@@ -3,9 +3,11 @@ import { createPortal } from 'react-dom'
 import Account from '../BT7/components/Account'
 import { defaultProfile, memberOf, normalizeSearch, matches } from '../BT8/lib/members'
 import Header from '../BT7/components/Header'
-import CreatePostForm from '../BT8/components/CreatePostForm'
+import CreatePostForm from './components/CreatePostForm'
 import LoginDialog from '../BT8/components/LoginDialog'
-import NewsFeed from '../BT7/components/NewsFeed'
+import NewsFeed from './components/NewsFeed'
+import CommunityHome from './components/CommunityHome'
+import { normalizeLocation } from './lib/location'
 import Footer from './components/Footer'
 import BoardFeedback from '../BT6/components/BoardFeedback'
 import { forumPosts, TOPICS } from '../BT8/data/forumPosts'
@@ -14,7 +16,10 @@ import '../BT6/exercise6.css'
 import '../BT7/exercise7.css'
 import '../BT8/exercise8.css'
 import './exercise9.css'
+import './postActions.css'
 import { getPosts, sendPost } from '../BT8/services/postService'
+
+const BOARD_TOPICS = [...new Set([...TOPICS, 'Công nghệ'])]
 
 export default function Exercise9({ isExpanded = false }) {
   const [initialState] = useState(loadForumState)
@@ -24,6 +29,16 @@ export default function Exercise9({ isExpanded = false }) {
   const [viewing, setViewing] = useState(null)
   const [editing, setEditing] = useState(false)
   const boardRef = useRef(null)
+  const [screen, setScreen] = useState('home')
+  const featuredTarget = useRef(null)
+
+  useEffect(() => {
+    if (screen !== 'board' || !featuredTarget.current) return
+    const target = document.getElementById(featuredTarget.current)
+    featuredTarget.current = null
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: 'start' })
+  }, [screen])
   const [posts, setPosts] = useState(initialState.posts)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -51,6 +66,21 @@ export default function Exercise9({ isExpanded = false }) {
   const [storageError, setStorageError] = useState('')
   const [showFeed, setShowFeed] = useState(true)
   const [showForm, setShowForm] = useState(false)
+  const [draftLocation, setDraftLocation] = useState(null)
+  const [mapRequest, setMapRequest] = useState(null)
+  const formRef = useRef(null)
+  const requestId = useRef(0)
+
+  function openMap(mode, point = null) {
+    setMapRequest({ mode, point: normalizeLocation(point), id: ++requestId.current })
+  }
+  function returnToForm(point) {
+    if (point) setDraftLocation(normalizeLocation(point))
+    setMapRequest(null)
+    setShowForm(true)
+    setScreen('board')
+    requestAnimationFrame(() => formRef.current?.scrollIntoView({ block: 'start' }))
+  }
   const [likedOnly, setLikedOnly] = useState(false)
   const [notice, setNotice] = useState('')
   const [search, setSearch] = useState('')
@@ -75,7 +105,7 @@ export default function Exercise9({ isExpanded = false }) {
     const matchesText = matches(post, query, profile) || post.replies?.some(reply => matches(reply, query, profile))
     const matchesLiked = !likedOnly || likedSet.has(post.id)
     return matchesTopic && matchesText && matchesLiked
-  })
+  }).sort((a, b) => Number(b.pinned === true) - Number(a.pinned === true))
 
   const replyCount = boardPosts.reduce((total, post) => total + (post.replies?.filter(belongsToMember).length || 0), 0)
   const imageCount = boardPosts.reduce((total, post) => total + (post.image ? 1 : 0), 0)
@@ -95,6 +125,8 @@ export default function Exercise9({ isExpanded = false }) {
   }
 
   function handleLogout() {
+    setDraftLocation(null)
+    setMapRequest(null)
     setIsAuthenticated(false)
     setLoginOpen(false)
     setViewing(null)
@@ -123,6 +155,7 @@ export default function Exercise9({ isExpanded = false }) {
 
     const newPost = {
       ...data,
+      ...(draftLocation ? { location: draftLocation } : {}),
       mine: true,
       id: `local-${crypto.randomUUID()}`,
       source: 'local',
@@ -135,6 +168,8 @@ export default function Exercise9({ isExpanded = false }) {
     setShowFeed(true)
     clearFilters()
     setNotice('Đã đăng bài viết mới.')
+    setDraftLocation(null)
+    setMapRequest(null)
     setShowForm(false)
     return true
     } catch (err) {
@@ -158,6 +193,26 @@ export default function Exercise9({ isExpanded = false }) {
       const nextLikes = alreadyLiked ? Math.max(0, post.likes - 1) : post.likes + 1
       return { ...post, likes: nextLikes }
     }))
+  }
+
+  // These are local demo actions, only for posts owned by the current session.
+  function handleTogglePin(id) {
+    if (!isAuthenticated) return
+    const target = posts.find(post => post.id === id && post.mine === true)
+    if (!target) return
+    setPosts(prev => prev.map(post => post.id === id && post.mine === true
+      ? { ...post, pinned: !post.pinned } : post))
+    setNotice(target.pinned ? 'Đã bỏ ghim bài viết.' : 'Đã ghim bài viết lên đầu bảng tin.')
+  }
+
+  function handleEditPost(id, { content, topic }) {
+    if (!isAuthenticated || !posts.some(post => post.id === id && post.mine === true)) return false
+    const clean = content.replace(/<[^>]*>/g, '').replace(/[ \t]+/g, ' ').trim()
+    if (clean.length < 5 || clean.length > 250 || !BOARD_TOPICS.includes(topic)) return false
+    setPosts(prev => prev.map(post => post.id === id && post.mine === true
+      ? { ...post, content: clean, topic, edited: true } : post))
+    setNotice('Đã cập nhật bài viết.')
+    return true
   }
 
   function handleRequestDelete(post, triggerElement) {
@@ -206,7 +261,15 @@ export default function Exercise9({ isExpanded = false }) {
     }))
   }
 
+  function openHome() {
+    setMapRequest(null)
+    setScreen('home')
+    boardRef.current?.scrollIntoView({ block: 'start' })
+  }
+
   function openBoard(member = null) {
+    setScreen('board')
+    setMapRequest(null)
     clearFilters()
     setViewing(member)
     setEditing(false)
@@ -222,6 +285,12 @@ export default function Exercise9({ isExpanded = false }) {
   }
 
   function selectTopic(topic) {
+    if (screen === 'home') {
+      setViewing(null)
+      setEditing(false)
+      clearFilters()
+    }
+    setScreen('board')
     boardRef.current?.scrollIntoView({ block: 'start' })
     setTopicFilter(topic)
     setShowFeed(true)
@@ -236,7 +305,10 @@ export default function Exercise9({ isExpanded = false }) {
   function handleResetData() {
     if (!window.confirm(`Khôi phục ${forumPosts.length} bài mẫu? Các bài viết, bình luận và lượt thích bạn đã thêm trong BT9 sẽ bị xóa.`)) return
     if (sending) return
+    setDraftLocation(null)
+    setMapRequest(null)
     openBoard()
+    setScreen('home')
     setReload(v => v + 1)
     setPosts(forumPosts)
     setLikedIds([])
@@ -297,8 +369,9 @@ export default function Exercise9({ isExpanded = false }) {
 
   return (
     <section className="bt6 bt7 bt8 bt9" ref={boardRef}>
+      <div className="bt9-frame">
       <div className="bt7-bar">
-        <button className="bt7-home" type="button" onClick={() => openBoard()} aria-label="Về bảng tin chính">
+        <button className="bt7-home" type="button" onClick={openHome} aria-label="Về trang chủ Letters">
           <svg width="24" height="18" viewBox="0 0 24 18" aria-hidden="true">
             <path fill="#294939" d="M0 0h24v18H0z"/>
             <path stroke="#faf7e9" strokeWidth="1.5" fill="none" d="M0 1l12 9L24 1M0 17l9-9m6 0 9 9"/>
@@ -307,7 +380,7 @@ export default function Exercise9({ isExpanded = false }) {
         </button>
         <input type="search" id="bt7-search" aria-label="Tìm bài viết"
           placeholder={viewing ? 'Tìm trong hồ sơ này…' : 'Tìm bài, bình luận, u/tên, #chủ đề…'}
-          value={search} onChange={event => { setSearch(event.target.value); setShowFeed(true) }} />
+          value={search} onChange={event => { setSearch(event.target.value); setShowFeed(true); if (screen === 'home') { setViewing(null); setEditing(false); setTopicFilter('Tất cả'); setLikedOnly(false); setScreen('board') } }} />
         <div className="bt8-session">
           {isAuthenticated ? (
             <>
@@ -324,9 +397,17 @@ export default function Exercise9({ isExpanded = false }) {
           )}
         </div>
       </div>
+      <nav className="bt9-screen-nav bt9-home-return" aria-label="Điều hướng Letters">
+        <button type="button" aria-current={screen === 'home' ? 'page' : undefined} onClick={openHome}>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M1 7.5 8 1.5l7 6M3 6v8h4v-4h2v4h4V6"/></svg>
+          Trang chủ
+        </button>
+        <span aria-hidden="true">/</span>
+        <button type="button" aria-current={screen === 'board' ? 'page' : undefined} onClick={() => openBoard()}>Bảng tin chung</button>
+      </nav>
       <nav className="bt7-nav" aria-label="Lọc theo chủ đề">
         <div className="bt7-boards">
-          {['Tất cả', ...TOPICS, 'Công nghệ'].map(topic => (
+          {['Tất cả', ...BOARD_TOPICS].map(topic => (
             <button type="button" key={topic} aria-pressed={topicFilter === topic} onClick={() => selectTopic(topic)}>
               {topic}
             </button>
@@ -334,6 +415,18 @@ export default function Exercise9({ isExpanded = false }) {
         </div>
         <span>BT09 / Ứng dụng Web</span>
       </nav>
+
+      {notice && <p className="bt7-notice" role="status">{notice}</p>}
+      {storageError && <p className="bt7-notice bt6-error" role="alert">{storageError}</p>}
+      <div className="bt9-home-screen" hidden={screen !== 'home'}>
+        <CommunityHome topics={BOARD_TOPICS} posts={posts}
+          onSelect={topic => { openBoard(); selectTopic(topic) }}
+          onOpenPost={post => {
+            featuredTarget.current = `bt9-thread-${post.id}`
+            openBoard()
+          }} />
+      </div>
+      <div className="bt9-main-column" hidden={screen !== 'board'}>
       <Header
         viewing={viewing}
         isOwner={isAuthenticated && viewing?.handle === profile.handle}
@@ -361,13 +454,11 @@ export default function Exercise9({ isExpanded = false }) {
             .map(item => memberOf(item, profile).handle))} />
       )}
       {/* Keep the form mounted so closing it does not discard an unfinished post. */}
-      <div id="bt7-form" hidden={!showForm || !isAuthenticated}>
+      <div id="bt7-form" ref={formRef} hidden={!showForm || !isAuthenticated}>
         <p>Đăng với tài khoản <b>u/{profile.handle}</b> · Có thể dùng bút danh ở ô tên tác giả.</p>
-        <CreatePostForm key={resetCounter} onAddPost={handleAddPost} sending={sending} />
+        <CreatePostForm key={resetCounter} onAddPost={handleAddPost} sending={sending} location={draftLocation} onPickLocation={() => openMap('pick', draftLocation)} onRemoveLocation={() => setDraftLocation(null)} />
         {sendError && <p role="alert" className="bt8-error">{sendError}. Nội dung vẫn được giữ để thử lại.</p>}
       </div>
-      {notice && <p className="bt7-notice" role="status">{notice}</p>}
-      {storageError && <p className="bt7-notice bt6-error" role="alert">{storageError}</p>}
 
       <div className="bt7-toolbar">
         <button type="button" aria-pressed={likedOnly} onClick={() => {
@@ -403,14 +494,21 @@ export default function Exercise9({ isExpanded = false }) {
             onTopic={selectTopic}
             onLike={handleLike}
             onRequestDelete={handleRequestDelete}
+            onTogglePin={handleTogglePin}
+            onEditPost={handleEditPost}
+            topics={BOARD_TOPICS}
             onAddReply={handleAddReply}
             canDelete={post => isAuthenticated && post.mine === true}
             isAuthenticated={isAuthenticated}
             onRequireLogin={() => setLoginOpen(true)}
+            onViewLocation={point => openMap('view', point)}
           />
         ) : <p className="bt7-empty" role="status">Bảng tin đang ẩn. Chọn “Hiện bảng tin” để xem lại.</p>}
       </div>
 
+      </div>
+      <section className="bt9-home-tools" hidden={screen !== 'home'} aria-labelledby="bt9-tools-title">
+        <h2 id="bt9-tools-title">Công cụ diễn đàn</h2>
       <div className="bt7-tools">
         <BoardFeedback />
         <div className="bt8-api-actions">
@@ -429,7 +527,10 @@ export default function Exercise9({ isExpanded = false }) {
           {error && <small role="alert" className="bt8-error">{error}. Bảng tin cục bộ vẫn khả dụng.</small>}
         </div>
       </div>
-      <Footer active={isExpanded} onTop={() => boardRef.current?.scrollIntoView({ block: 'start' })} onTopic={selectTopic} topics={TOPICS} />
+      </section>
+      </div>
+      <Footer active={isExpanded} onTop={() => boardRef.current?.scrollIntoView({ block: 'start' })} onTopic={selectTopic} onHome={openHome} topics={BOARD_TOPICS}
+        request={mapRequest} onConfirmLocation={returnToForm} onCancelLocation={() => returnToForm(null)} />
 
       {loginOpen && (
         <LoginDialog

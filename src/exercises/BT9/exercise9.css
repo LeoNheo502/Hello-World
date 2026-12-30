@@ -109,3 +109,33 @@
   .bt9 .bt9-map-canvas, .bt9 .bt9-map-placeholder { height: 260px; }
   .bt9-footer-bottom { flex-direction: column; }
 }
+
+/* BT09 — Full-width Footer */
+.archive-workspace--expanded .exercise-content:has(.bt9) {
+  container-type: inline-size;
+  padding-inline: 0;
+  padding-bottom: 0;
+}
+
+.archive-workspace--expanded .archive-module-panel:has(.bt9) {
+  padding-inline: 20px;
+}
+
+.archive-workspace--expanded .bt9 .bt9-footer {
+  box-sizing: border-box;
+  width: 100cqw;
+  max-width: none;
+  margin-inline: calc((100% - 100cqw) / 2);
+  padding-inline: max(20px, calc((100cqw - 1040px) / 2));
+  padding-bottom: 20px;
+}
+
+@media (max-width: 720px) {
+  .archive-workspace--expanded .archive-module-panel:has(.bt9) {
+    padding-inline: 12px;
+  }
+
+  .archive-workspace--expanded .bt9 .bt9-footer {
+    padding-inline: 16px;
+  }
+}
