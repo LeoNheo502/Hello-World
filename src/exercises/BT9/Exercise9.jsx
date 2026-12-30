@@ -40,6 +40,9 @@ export default function Exercise9({ isExpanded = false }) {
     target?.scrollIntoView({ block: 'start' })
   }, [screen])
   const [posts, setPosts] = useState(initialState.posts)
+  // BT09 demo: the signed-in account owns this shared board.
+  const isBoardOwner = Boolean(isAuthenticated)
+  const deletedApiIds = useRef(new Set(initialState.deletedApiIds || []))
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
@@ -54,7 +57,7 @@ export default function Exercise9({ isExpanded = false }) {
       if (controller.signal.aborted) return
       setPosts(current => {
         const previous = new Map(current.filter(p => p.source === 'api').map(p => [p.id, p]))
-        return [...current.filter(p => p.source !== 'api'), ...incoming.map(p => previous.get(p.id) || p)]
+        return [...current.filter(p => p.source !== 'api'), ...incoming.filter(p => !deletedApiIds.current.has(p.id)).map(p => previous.get(p.id) || p)]
       })
     }).catch(err => {
       if (!controller.signal.aborted) setError(err.message || 'Không thể kết nối API')
@@ -195,12 +198,12 @@ export default function Exercise9({ isExpanded = false }) {
     }))
   }
 
-  // These are local demo actions, only for posts owned by the current session.
+  // Board moderation is simulated locally; editing remains author-only.
   function handleTogglePin(id) {
-    if (!isAuthenticated) return
-    const target = posts.find(post => post.id === id && post.mine === true)
+    if (!isBoardOwner) return
+    const target = posts.find(post => post.id === id)
     if (!target) return
-    setPosts(prev => prev.map(post => post.id === id && post.mine === true
+    setPosts(prev => prev.map(post => post.id === id
       ? { ...post, pinned: !post.pinned } : post))
     setNotice(target.pinned ? 'Đã bỏ ghim bài viết.' : 'Đã ghim bài viết lên đầu bảng tin.')
   }
@@ -216,7 +219,7 @@ export default function Exercise9({ isExpanded = false }) {
   }
 
   function handleRequestDelete(post, triggerElement) {
-    if (!isAuthenticated || !post.mine) return
+    if (!isBoardOwner) return
     deleteTriggerRef.current = triggerElement || null
     setPendingDeletePost(post)
   }
@@ -231,8 +234,9 @@ export default function Exercise9({ isExpanded = false }) {
   }
 
   function handleConfirmDelete() {
-    if (!isAuthenticated || !pendingDeletePost?.mine) return
+    if (!isBoardOwner || !pendingDeletePost) return
     const targetId = pendingDeletePost.id
+    if (pendingDeletePost.source === 'api') deletedApiIds.current.add(targetId)
     setPosts(prev => prev.filter(post => post.id !== targetId))
     setLikedIds(prev => prev.filter(id => id !== targetId))
     setPendingDeletePost(null)
@@ -309,6 +313,7 @@ export default function Exercise9({ isExpanded = false }) {
     setMapRequest(null)
     openBoard()
     setScreen('home')
+    deletedApiIds.current.clear()
     setReload(v => v + 1)
     setPosts(forumPosts)
     setLikedIds([])
@@ -327,7 +332,7 @@ export default function Exercise9({ isExpanded = false }) {
 
   useEffect(() => {
     try {
-      saveForumState(posts.filter(p => p.source !== 'api'), likedIds, profile, isAuthenticated)
+      saveForumState(posts, likedIds, profile, isAuthenticated, [...deletedApiIds.current])
       setStorageError('')
     } catch {
       setStorageError('Không thể lưu dữ liệu trên trình duyệt này (có thể bộ nhớ đã đầy hoặc bị chặn). Thay đổi mới chỉ có hiệu lực trong phiên này.')
@@ -498,7 +503,7 @@ export default function Exercise9({ isExpanded = false }) {
             onEditPost={handleEditPost}
             topics={BOARD_TOPICS}
             onAddReply={handleAddReply}
-            canDelete={post => isAuthenticated && post.mine === true}
+            canDelete={() => isBoardOwner}
             isAuthenticated={isAuthenticated}
             onRequireLogin={() => setLoginOpen(true)}
             onViewLocation={point => openMap('view', point)}

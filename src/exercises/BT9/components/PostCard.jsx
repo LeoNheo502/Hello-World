@@ -53,8 +53,10 @@ export default function PostCard({
   const [editDraft, setEditDraft] = useState(null)
   const [editError, setEditError] = useState('')
   const canManage = canDelete && isAuthenticated
+  const canEdit = isAuthenticated && post.mine === true
 
   function startEditing() {
+    if (!canEdit) return
     onCloseMenu()
     setEditError('')
     setEditDraft({ content: post.content, topic: post.topic })
@@ -62,7 +64,7 @@ export default function PostCard({
 
   function submitEdit(event) {
     event.preventDefault()
-    if (!canManage || !editDraft) return
+    if (!canEdit || !editDraft) return
     const content = sanitizeText(editDraft.content)
     if (content.length < 5 || content.length > 250) {
       setEditError('Nội dung cần từ 5 đến 250 ký tự.')
@@ -161,7 +163,7 @@ export default function PostCard({
                 <button type="button" className="bt6-post-dropdown-item" onClick={() => { onCloseMenu(); onTogglePin(post.id); menuButtonRef.current?.focus() }}>
                   {post.pinned ? 'Bỏ ghim bài' : 'Ghim bài'}
                 </button>
-                <button type="button" className="bt6-post-dropdown-item" onClick={startEditing}>Sửa bài</button>
+                {canEdit && <button type="button" className="bt6-post-dropdown-item" onClick={startEditing}>Sửa bài</button>}
                 <button type="button" className="bt6-post-dropdown-item bt6-post-dropdown-item--danger"
                   onClick={() => { onCloseMenu(); onRequestDelete(post, menuButtonRef.current) }}>
                   Xóa bài
@@ -182,7 +184,7 @@ export default function PostCard({
           </figure>
         )}
 
-        {canManage && editDraft ? (
+        {canEdit && editDraft ? (
           <form className="bt9-edit-post" onSubmit={submitEdit}>
             <label htmlFor={`edit-topic-${uniqueId}`}>Chủ đề</label>
             <select id={`edit-topic-${uniqueId}`} value={editDraft.topic} onChange={event => setEditDraft(d => ({ ...d, topic: event.target.value }))}>

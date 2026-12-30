@@ -1,10 +1,12 @@
 import { forumPosts } from '../../BT8/data/forumPosts'
 
 import { defaultProfile } from '../../BT8/lib/members'
+import { normalizeLocation } from './location'
 
 // This profile belongs to the local demo, without server authentication.
 const STORAGE_KEY = 'udw:letters-social:bt9:v3'
-const isPostId = id => (typeof id === 'number' && Number.isFinite(id)) || (typeof id === 'string' && id.startsWith('local-'))
+const isApiId = id => typeof id === 'string' && /^api-\d+$/.test(id)
+const isPostId = id => (typeof id === 'number' && Number.isFinite(id)) || (typeof id === 'string' && id.startsWith('local-')) || isApiId(id)
 const demoPostsById = new Map(forumPosts.map(post => [post.id, post]))
 
 function sanitizeReplies(rawReplies) {
@@ -57,6 +59,8 @@ export function loadForumState() {
         ? saved.demoReplies
         : {}
 
+    const deletedApiIds = [...new Set((Array.isArray(saved.deletedApiIds) ? saved.deletedApiIds : []).filter(isApiId))]
+    const pinnedDemoIds = new Set(Array.isArray(saved.pinnedDemoIds) ? saved.pinnedDemoIds : [])
     const demos = forumPosts
       .filter(post => !deletedIds.has(post.id))
       .map(post => {
@@ -73,6 +77,7 @@ export function loadForumState() {
         return {
           ...post,
           likes: nextLikes,
+          pinned: pinnedDemoIds.has(post.id),
           replies,
         }
       })
@@ -84,6 +89,8 @@ export function loadForumState() {
           typeof post === 'object' &&
           isPostId(post.id) &&
           !demoPostsById.has(post.id) &&
+          !deletedApiIds.includes(post.id) &&
+          (!isApiId(post.id) || post.source === 'api') &&
           typeof post.author === 'string' &&
           typeof post.content === 'string' &&
           typeof post.topic === 'string' &&
@@ -91,7 +98,9 @@ export function loadForumState() {
           post.likes >= 0
       )
       .map(post => {
-        const { replies: rawReplies, ...rest } = post
+        const { replies: rawReplies, location: rawLocation, ...rest } = post
+        const location = normalizeLocation(rawLocation)
+        if (location) rest.location = location
         const replies = sanitizeReplies(rawReplies)
         return replies.length > 0 ? { ...rest, replies } : rest
       })
@@ -108,6 +117,7 @@ export function loadForumState() {
     return {
       posts,
       likedIds,
+      deletedApiIds,
       profile: validProfile ? profile : defaultProfile,
       authenticated: saved.version < 3 || saved.authenticated === true,
     }
@@ -117,7 +127,7 @@ export function loadForumState() {
   }
 }
 
-export function saveForumState(posts, likedIds, profile, authenticated) {
+export function saveForumState(posts, likedIds, profile, authenticated, deletedApiIds = []) {
   const currentIds = new Set(posts.map(post => post.id))
   const demoLikes = {}
   const demoReplies = {}
@@ -145,6 +155,8 @@ export function saveForumState(posts, likedIds, profile, authenticated) {
     userPosts: posts.filter(post => !demoPostsById.has(post.id)),
     deletedIds: forumPosts.filter(post => !currentIds.has(post.id)).map(post => post.id),
     demoLikes,
+    pinnedDemoIds: posts.filter(post => demoPostsById.has(post.id) && post.pinned === true).map(post => post.id),
+    deletedApiIds: [...new Set(deletedApiIds.filter(isApiId))],
     likedIds: cleanLikedIds,
     demoReplies,
   }

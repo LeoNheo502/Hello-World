@@ -13,3 +13,9 @@
 .bt9 .bt9-edit-post textarea { resize: vertical; }
 .bt9 .bt9-edit-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .bt9.bt6 .bt9-edit-save { background: #294939; color: #faf7e9; }
+
+/* Repository icon: independent of older exercise9.css variants. */
+.bt9 .bt9-footer-credit { display: flex; align-items: center; gap: 10px; }
+.bt9 .bt9-footer-credit .bt9-project-github { display: inline-flex; flex: 0 0 30px; width: 30px; height: 30px; align-items: center; justify-content: center; color: var(--bt6-ink, #203329); text-decoration: none; }
+.bt9 .bt9-project-github svg { display: block; width: 21px; height: 21px; fill: currentColor; }
+.bt9 .bt9-project-github:hover, .bt9 .bt9-project-github:focus-visible { color: var(--bt6-accent, #985b2c); }
