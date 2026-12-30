@@ -1,0 +1,111 @@
+/* Footer-only addition; no changes to BT08, shared forum styles, or forest. */
+.bt9-footer {
+  margin: 22px 0 0;
+  padding-bottom: 18px;
+  color: var(--bt6-muted);
+  font: 12px/1.5 Arial, sans-serif;
+  text-align: center;
+  border-top: 1px solid var(--bt6-line);
+}
+.bt9-footer-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--bt6-line);
+  font: 11px var(--mono);
+}
+.bt9-footer-bar > :first-child { justify-self: start; }
+.bt9-footer-bar > :last-child { justify-self: end; }
+.bt9.bt6 .bt9-footer :is(.bt9-footer-bar,.bt9-footer-links) button {
+  border: 0; background: transparent; color: var(--bt6-ink);
+  padding: 4px 3px; font: 12px/1.4 Arial, sans-serif;
+}
+.bt9.bt6 .bt9-footer :is(.bt9-footer-bar,.bt9-footer-links) button:hover { color: var(--bt6-accent); text-decoration: underline; background: transparent; }
+.bt9-map-panel { max-width: 620px; margin: 20px auto 18px; text-align: left; }
+.bt9-map-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.bt9-map-heading h2 { font: bold 14px Georgia, serif; color: var(--bt6-ink); margin: 0; }
+.bt9-map-heading > span { font: 10px var(--mono); }
+.bt9-map-slot { border: 1px solid var(--bt6-line); background: #e8ebdc; min-width: 0; }
+.bt9-map-view { position: relative; min-width: 0; }
+.bt9-map-canvas, .bt9-map-placeholder { width: 100%; height: 300px; }
+.bt9-map-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; gap: 5px; }
+.bt9-map-placeholder strong { color: var(--bt6-ink); font-size: 14px; }
+.bt9-map-placeholder span { max-width: 42ch; }
+.bt9-map-status { position: absolute; left: 8px; right: 8px; bottom: 35px; padding: 7px 9px; background: #faf7e9; border: 1px solid var(--bt6-line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; font-size: 12px; }
+.bt9-map-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; padding: 7px 0; border-bottom: 1px solid var(--bt6-line); }
+.bt9-map-meta strong { font: 12px var(--mono); color: var(--bt6-ink); }
+.bt9-map-note { margin: 6px 0 0; font-size: 11px; line-height: 1.5; }
+.bt9-footer-links { border-top: 1px solid var(--bt6-line); padding-top: 8px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 3px; }
+.bt9-footer-links::before { content: '['; }
+.bt9-footer-links::after { content: ']'; }
+.bt9-footer-links button:not(:last-child)::after { content: ' /'; color: var(--bt6-muted); margin-left: 5px; }
+.bt9-footer-copy { margin: 8px 0 2px; color: var(--bt6-ink); }
+.bt9-footer-note { margin: 0; font-size: 11px; }
+/* BT06 styles target every button and input; restore Mapbox's own controls. */
+.bt9.bt6 .bt9-map-canvas .mapboxgl-ctrl-group button { width: 29px; height: 29px; padding: 0; border: 0; background: transparent; color: #333; border-radius: 0; }
+.bt9.bt6 .bt9-map-canvas .mapboxgl-ctrl-group button + button { border-top: 1px solid #ddd; }
+.bt9.bt6 .bt9-map-canvas .mapboxgl-ctrl-group button:hover:not(:disabled) { background: #f0f0f0; }
+.bt9.bt6 .bt9-map-canvas .mapboxgl-ctrl-geocoder input { font: 13px Arial,sans-serif; height: 36px; padding: 6px 30px 6px 35px; border: 0; border-radius: 4px; background: transparent; color: #333; }
+.bt9.bt6 .bt9-map-canvas .mapboxgl-ctrl-geocoder button { border: 0; padding: 0; background: white; color: #333; }
+.bt9-map-canvas .mapboxgl-ctrl-geocoder { width: min(235px, 65vw); min-width: 0; }
+.bt9-map-canvas .mapboxgl-ctrl-geocoder .suggestions { z-index: 4; }
+.bt9.bt6 .bt9-map-canvas .mapboxgl-ctrl-attrib-button { padding: 0; border: 0; background-color: transparent; color: #333; }
+@media (max-width: 600px) {
+  .bt9-map-panel { margin: 14px auto; }
+  .bt9-map-canvas, .bt9-map-placeholder { height: 260px; }
+  .bt9-map-meta { align-items: flex-start; flex-direction: column; }
+  .bt9-footer-bar > span { font-size: 9px; }
+}
+
+/* BT09 footer v2 — school-site proportions, imageboard typography. */
+.bt9 .bt9-footer {
+  text-align: left;
+  font: 13px/1.6 Arial, 'Segoe UI', sans-serif;
+  margin-top: 28px;
+  padding-bottom: 12px;
+  background: #e8ecda;
+  padding-inline: clamp(12px, 2.2vw, 24px);
+}
+.bt9 .bt9-footer-bar { padding-block: 9px; font: 11px/1.5 Arial, sans-serif; letter-spacing: .04em; }
+.bt9-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  gap: clamp(24px, 4vw, 46px);
+  align-items: start;
+  padding: 26px 0 22px;
+}
+.bt9-footer-grid--closed { grid-template-columns: minmax(0, 1fr); }
+.bt9-footer-info { min-width: 0; }
+.bt9-footer-kicker { color: var(--bt6-accent); font: 11px/1.5 Arial, sans-serif; letter-spacing: .09em; }
+.bt9-footer-info h2 { color: var(--bt6-ink); margin: 7px 0 8px; font: 700 clamp(22px, 3vw, 29px)/1.25 Arial, 'Segoe UI', sans-serif; letter-spacing: -.035em; }
+.bt9-footer-info h2 span { color: var(--bt6-accent); }
+.bt9-footer-description { margin: 0 0 20px; max-width: 36ch; }
+.bt9-footer-details { border-block: 1px solid var(--bt6-line); padding: 9px 0; }
+.bt9-footer-details > div { display: grid; grid-template-columns: 95px minmax(0, 1fr); gap: 8px; padding: 4px 0; }
+.bt9-footer-details strong { color: var(--bt6-ink); font-weight: 600; }
+.bt9-footer-info h3 { margin: 16px 0 4px; font: 700 13px/1.5 Arial, sans-serif; color: var(--bt6-ink); }
+.bt9 .bt9-footer-links { justify-content: flex-start; border: 0; padding: 0; }
+.bt9-footer-privacy { margin: 17px 0 0; max-width: 47ch; font-size: 12px; }
+.bt9 .bt9-map-panel { max-width: none; width: 100%; margin: 0; min-width: 0; }
+.bt9 .bt9-map-heading { align-items: center; }
+.bt9 .bt9-map-heading h2 { font: 700 16px/1.5 Arial, 'Segoe UI', sans-serif; letter-spacing: normal; }
+.bt9 .bt9-map-heading > span { font: 10px/1.5 Arial, sans-serif; letter-spacing: .05em; white-space: nowrap; }
+.bt9 .bt9-map-canvas, .bt9 .bt9-map-placeholder { height: 285px; }
+.bt9 .bt9-map-meta strong { font: 12px/1.5 Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.bt9 .bt9-map-status { font: 12px/1.5 Arial, sans-serif; z-index: 2; }
+.bt9-map-interaction-status { margin: 0; padding: 7px 9px; border-top: 1px solid var(--bt6-line); color: var(--bt6-ink); font-size: 12px; }
+.bt9 .bt9-footer-bottom { border-top: 1px solid var(--bt6-line); padding-top: 10px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 11px; }
+.bt9-footer-bottom p { margin: 0; }
+/* Scope forum resets away from vendor UI; keep Mapbox attribution visible. */
+.bt9.bt6 .bt9-map-canvas .mapboxgl-ctrl-attrib { font: 10px/1.5 Arial, sans-serif; }
+.bt9.bt6 .bt9-map-canvas .mapboxgl-ctrl-attrib-button { width: 24px; height: 24px; border-radius: 50%; background-color: hsla(0,0%,100%,.85); }
+.bt9.bt6 .bt9-map-canvas .mapboxgl-ctrl-geocoder input { font-family: Arial, 'Segoe UI', sans-serif; }
+.bt9 .bt9-map-canvas .mapboxgl-ctrl-geocoder { width: min(220px, 100%); max-width: 100%; }
+.bt9 .bt9-map-canvas .mapboxgl-ctrl-top-left { max-width: calc(100% - 58px); }
+@media (max-width: 720px) {
+  .bt9-footer-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-block: 20px; }
+  .bt9 .bt9-map-canvas, .bt9 .bt9-map-placeholder { height: 260px; }
+  .bt9-footer-bottom { flex-direction: column; }
+}

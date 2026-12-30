@@ -36,6 +36,8 @@ jobs:
         run: npm ci
 
       - name: Build React
+        env:
+          VITE_MAPBOX_TOKEN: ${{ secrets.VITE_MAPBOX_TOKEN }}
         run: npm run build
 
       - name: Setup Pages

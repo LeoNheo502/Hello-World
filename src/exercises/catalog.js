@@ -5,4 +5,5 @@ export const exercises = [
   { id: 'bt6', number: '06', title: 'Letters Social Mini 2.0', description: 'Controlled Forms & Validation' },
   { id: 'bt7', number: '07', title: 'Letters Social Mini 3.0', description: 'Conditional Rendering & Favorites' },
   { id: 'bt8', number: '08', title: 'Letters Social Mini 4.0', description: 'REST API · GET / POST' },
+  { id: 'bt9', number: '09', title: 'Letters Social Mini 4.1', description: 'Mapbox · GPS & Geocoding' },
 ]

@@ -7,11 +7,12 @@ import Exercise5 from './exercises/BT5/Exercise5'
 import Exercise6 from './exercises/BT6/Exercise6'
 import Exercise7 from './exercises/BT7/Exercise7'
 import Exercise8 from './exercises/BT8/Exercise8'
+import Exercise9 from './exercises/BT9/Exercise9'
 import { exercises } from './exercises/catalog'
 import './App.css'
 import './archive-workspace.css'
 
-const pages = { bt3: Exercise3, bt4: Exercise4, bt5: Exercise5, bt6: Exercise6, bt7: Exercise7, bt8: Exercise8 }
+const pages = { bt3: Exercise3, bt4: Exercise4, bt5: Exercise5, bt6: Exercise6, bt7: Exercise7, bt8: Exercise8, bt9: Exercise9 }
 const getRoute = () => window.location.hash.replace(/^#\/?/, '').replace(/\/$/, '')
 
 export default function App() {
@@ -84,7 +85,7 @@ export default function App() {
 
   useEffect(() => {
     // BT05/BT06/BT07 demonstrate useEffect by managing their own document titles.
-    if (route === 'bt5' || route === 'bt6' || route === 'bt7' || route === 'bt8') return
+    if (route === 'bt5' || route === 'bt6' || route === 'bt7' || route === 'bt8' || route === 'bt9') return
     document.title = current
       ? `BT${current.number} | Ứng dụng Web`
       : 'Ứng dụng Web | Learning Archive'
@@ -151,7 +152,7 @@ export default function App() {
                     <button ref={closeRef} className="archive-window-close" type="button" onClick={() => setExpanded(false)} aria-label="Thu nhỏ ứng dụng" title="Thu nhỏ (Esc)">×</button>
                   )}
                   <div className="archive-application-body" inert={!isExpanded ? true : undefined}>
-                    <Exercise />
+                    <Exercise isExpanded={isExpanded} />
                   </div>
                   {!isExpanded && (
                     <button
